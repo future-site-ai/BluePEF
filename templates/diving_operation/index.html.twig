@@ -1,0 +1,437 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName  }}{% endblock %}
+
+{% block stylesheets %}
+
+    <!-- Sweet Alert-->
+
+{% endblock %}
+
+{% block content %}
+
+{{ component('breadcrumb', { pagetitle: app_name, title: category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }) }}
+
+
+    <div class="row">
+        <div class="col-md-6 mt-5 py-5 ">
+            <h1 style="font-size: 3rem">{{  category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }}</h1>
+            <div class="font-size-17 p-2" style="    text-align: justify;">
+
+                {{ category.translate(app.request.locale,false).getTranslatedDescription|raw?:category.translate('en',false).getTranslatedDescription|raw  }}
+            </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-center justify-content-center">
+            <div class="gbp-card-icon mx-auto" style="height:160px;font-size:4.5rem;max-width:320px"><i class="mdi mdi-diving-scuba"></i></div>
+
+        </div>
+    </div>
+
+
+    {{ include('/diving_operation/_navigation.html.twig') }}
+
+
+
+
+
+
+    {% for question in questions %}
+        {% set answer = answers[question.id] %}
+        <div class="row mt-4">
+            <div class="card ">
+                <div class="card-body">
+
+                    <h1 class="mb-5">{{ question.translate(app.request.locale,false).getTranslatedName?:question.translate('en',false).getTranslatedName }}</h1>
+
+                    <div>
+                        {{
+                        question.translate(app.request.locale,false).getTranslatedDescription?
+                        question.translate(app.request.locale,false).getTranslatedDescription|raw:
+                        question.translate('en',false).getTranslatedDescription?question.translate('en',false).getTranslatedDescription|raw
+                        }}
+                    </div>
+
+                    <div class="row mt-5">
+
+                        <div class="col-md-12 mt-3 d-flex align-items-center justify-content-center">
+                           <div class="w-25 text-center">
+                               <label for="days-number" class="form-label h4">{{ "Number of working days per year" }}</label>
+                               <input type="number" min="0"  value="{{ answer?answer.answer.entered_answers.days?:0:0 }}" name="days-number" class="form-control" id="days-number"  onkeyup="calculateDivingOperationPef()" onchange="calculateDivingOperationPef()">
+                           </div>
+                        </div>
+
+                        <div class="fuel-container ">
+
+                            <h5 class="mt-5" style=" text-align: center">
+                                After Inserting the <strong>Number of Working Days</strong> inserting the amount of <strong> Fuel </strong> per trip and  the number of  <strong> Trips </strong> per working day, please click the button bellow to save the results
+                            </h5>
+
+                            <div class="row mt-5">
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                    <div class="gbp-card-icon bg-danger mx-auto" style="max-width:160px"><i class="fas fa-gas-pump"></i></div>
+                                </div>
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                    <div class="text-center " dir="ltr">
+                                        <input  onchange="calculateDivingOperationPef()" class="diesel-knob diesel-qty" id="diesel-qty" data-max="100" name="diesel-qty" data-width="200" data-angleoffset="180" data-linecap="round" data-fgcolor="#f46a6a" value="{{ answer?answer.answer.entered_answers.diesel_qty?:0:0 }}">
+                                        <label for="diesel-qty" class="form-label mt-2">{{ "Diesel amount per round trip (liters/trip)" }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                    <div class="text-center" dir="ltr">
+                                        <input  onchange="calculateDivingOperationPef()" class="diesel-trips-knob diesel-trips-qty" id="diesel-trips-qty"  data-max="50"  name="diesel-trips-qty" data-width="200" data-angleoffset="180" data-linecap="round" data-fgcolor="#f46a6a" value="{{ answer?answer.answer.entered_answers.diesel_trips?:0:0 }}">
+                                        <label for="diesel-trips-qty" class="form-label mt-2">{{ "Round trips per working day (trip/day)" }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 d-flex justify-content-center align-items-center">
+                                    <div class="text-center" dir="ltr">
+                                        <h1 class="text-danger diesel-results"></h1>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row mt-5">
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+
+                                    <div class="gbp-card-icon bg-warning mx-auto" style="max-width:160px"><i class="fas fa-gas-pump"></i></div>
+                                </div>
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                    <div class="text-center " dir="ltr">
+                                        <input  onchange="calculateDivingOperationPef()" class="gasoline-knob gasoline-qty" id="gasoline-qty" data-max="100" name="gasoline-qty" data-width="200" data-angleoffset="180" data-linecap="round" data-fgcolor="#f1b44c" value="{{ answer?answer.answer.entered_answers.gasoline_qty?:0:0 }}">
+                                        <label for="gasoline-qty" class="form-label mt-2">{{ "Gasoline amount per round trip (liters/trip)" }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                    <div class="text-center" dir="ltr">
+                                        <input  onchange="calculateDivingOperationPef()" class="gasoline-trips-knob gasoline-trips-qty" id="gasoline-trips-qty"  data-max="50"  name="gasoline-trips-qty" data-width="200" data-angleoffset="180" data-linecap="round" data-fgcolor="#f1b44c" value="{{ answer?answer.answer.entered_answers.gasoline_trips?:0:0 }}">
+                                        <label for="gasoline-trips-qty" class="form-label mt-2">{{ "Round trips per working day (trip/day)" }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 d-flex justify-content-center align-items-center">
+                                    <div class="text-center" dir="ltr">
+                                        <h1 class="text-warning gasoline-results"></h1>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row mt-5">
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+
+                                    <div class="gbp-card-icon bg-success mx-auto" style="max-width:160px"><i class="fas fa-seedling"></i></div>
+
+                                </div>
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                    <div class="text-center " dir="ltr">
+                                        <input  onchange="calculateDivingOperationPef()" class="biodiesel-knob biodiesel-qty" id="biodiesel-qty" data-max="100" name="biodiesel-qty" data-width="200" data-angleoffset="180" data-linecap="round" data-fgcolor="#34c38f" value="{{ answer?answer.answer.entered_answers.biodiesel_qty?:0:0 }}">
+                                        <label for="biodiesel-qty" class="form-label mt-2">{{ "Biodiesel amount per round trip (liters/trip)" }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                    <div class="text-center" dir="ltr">
+                                        <input  onchange="calculateDivingOperationPef()" class="biodiesel-trips-knob biodiesel-trips-qty" id="biodiesel-trips-qty"  data-max="50"  name="biodiesel-trips-qty" data-width="200" data-angleoffset="180" data-linecap="round" data-fgcolor="#34c38f" value="{{ answer?answer.answer.entered_answers.biodiesel_trips?:0:0 }}">
+                                        <label for="biodiesel-trips-qty" class="form-label mt-2">{{ "Round trips per working day (trip/day)" }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 d-flex justify-content-center align-items-center">
+                                    <div class="text-center" dir="ltr">
+                                        <h1 class="text-success biodiesel-results"></h1>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row mt-5">
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+
+                                    <div class="gbp-card-icon bg-primary mx-auto" style="max-width:160px"><i class="fas fa-burn"></i></div>
+
+                                </div>
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                    <div class="text-center " dir="ltr">
+                                        <input  onchange="calculateDivingOperationPef()" class="lpg-knob biodiesel-qty" id="lpg-qty" data-max="100" name="lpg-qty" data-width="200" data-angleoffset="180" data-linecap="round" data-fgcolor="#556ee6" value="{{ answer?answer.answer.entered_answers.lpg_qty?:0:0 }}">
+                                        <label for="lpg-qty" class="form-label mt-2">{{ "LPG (Liquefied Petroleum Gas) amount per round trip (liters/trip)" }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                    <div class="text-center" dir="ltr">
+                                        <input  onchange="calculateDivingOperationPef()" class="lpg-trips-knob lpg-trips-qty" id="lpg-trips-qty"  data-max="50"  name="lpg-trips-qty" data-width="200" data-angleoffset="180" data-linecap="round" data-fgcolor="#556ee6" value="{{ answer?answer.answer.entered_answers.lpg_trips?:0:0 }}">
+                                        <label for="lpg-trips-qty" class="form-label mt-2">{{ "Round trips per working day (trip/day)" }}</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4 d-flex justify-content-center align-items-center">
+                                    <div class="text-center" dir="ltr">
+                                        <h1 class="text-primary lpg-results"></h1>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-12 mt-5 text-center"  >
+
+                               <div class="text-primary mt-5 pt-5 h2" style="font-weight: bold">  <span class="total-impact">0</span> (kgCO<sub>2</sub>eq) </div>
+                                {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                                    <button class="btn btn-success w-xl mt-2" onclick="submitOperation(['{{ question.id }}'])">Submit</button>
+                                {% endif %}
+                            </div>
+                        </div>
+
+
+
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    <button type="button" class="visually-hidden" id="sa-alert">Click me</button>
+
+    {{ include('/diving_operation/_navigation.html.twig') }}
+
+{% endblock %}
+
+{% block javascripts %}
+
+    <!-- Sweet Alerts js -->
+
+    <script>
+
+        var title;
+        var text;
+        var icon;
+
+        !function ($) {
+            "use strict";
+
+            var SweetAlert = function () {
+            };
+
+            //examples
+            SweetAlert.prototype.init = function () {
+
+
+                $('#sa-alert').click(function () {
+
+                    console.log(title,text,icon)
+                    Swal.fire(
+                        {
+                            title: title,
+                            text: text,
+                            icon: icon,
+                            showCancelButton: false,
+                            confirmButtonColor: '#556ee6',
+                            cancelButtonColor: "#f46a6a"
+                        }
+                    )
+                });
+            },
+                //init
+                $.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert
+        }(window.jQuery),
+            function ($) {
+                "use strict";
+                $.SweetAlert.init()
+            }(window.jQuery);
+
+
+    </script>
+
+    <script>
+
+
+        let entered_answers = {
+            'days':0,
+            'diesel_qty':0,
+            'diesel_trips':0,
+            'gasoline_qty':0,
+            'gasoline_trips':0,
+            'biodiesel_qty':0,
+            'biodiesel_trips':0,
+            'lpg_qty':0,
+            'lpg_trips':0,
+        }
+        let values = {
+            'total':0,
+            'diesel_results':0,
+            'gasoline_results':0,
+            'biodiesel_results':0,
+            'lpg_results':0,
+        }
+        function calculateDivingOperationPef(){
+
+            let days = $('#days-number').val();
+            let diesel_qty = $(".diesel-knob").val()
+            let diesel_trips = $(".diesel-trips-knob").val();
+
+            let gasoline_qty = $(".gasoline-knob").val()
+            let gasoline_trips = $(".gasoline-trips-knob").val();
+
+            let biodiesel_qty = $(".biodiesel-knob").val()
+            let biodiesel_trips = $(".biodiesel-trips-knob").val();
+
+            let lpg_qty = $(".lpg-knob").val()
+            let lpg_trips = $(".lpg-trips-knob").val();
+
+            entered_answers = {
+                'days':days,
+                'diesel_qty':diesel_qty,
+                'diesel_trips':diesel_trips,
+                'gasoline_qty':gasoline_qty,
+                'gasoline_trips':gasoline_trips,
+                'biodiesel_qty':biodiesel_qty,
+                'biodiesel_trips':biodiesel_trips,
+                'lpg_qty':lpg_qty,
+                'lpg_trips':lpg_trips,
+            }
+
+             values = {
+                'diesel_results': ((days * diesel_qty * diesel_trips * {{ factor('FUEL_DIESEL') }}).toFixed(2)),
+                'gasoline_results': ((days * gasoline_qty * gasoline_trips * {{ factor('FUEL_GASOLINE') }}).toFixed(2)),
+                'biodiesel_results': ((days * biodiesel_qty * biodiesel_trips * {{ factor('FUEL_BIODIESEL') }}).toFixed(2)),
+                'lpg_results': ((days * lpg_qty * lpg_trips * {{ factor('FUEL_LPG') }}).toFixed(2)) ,
+            }
+            const total = Object.values(values).reduce((sum, val) => sum + parseFloat(val), 0);
+            values['total'] = total.toFixed(2);
+
+            $('.total-impact').html(total.toFixed(2))
+
+            $('.diesel-results').html(((days * diesel_qty * diesel_trips * {{ factor('FUEL_DIESEL') }}).toFixed(2)) + " (kgCO2eq)");
+            $('.gasoline-results').html(((days * gasoline_qty * gasoline_trips * {{ factor('FUEL_GASOLINE') }}).toFixed(2)) + " (kgCO2eq)");
+            $('.biodiesel-results').html(((days * biodiesel_qty * biodiesel_trips * {{ factor('FUEL_BIODIESEL') }}).toFixed(2)) + " (kgCO2eq)");
+            $('.lpg-results').html(((days * lpg_qty * lpg_trips * {{ factor('FUEL_LPG') }}).toFixed(2)) + " (kgCO2eq)");
+
+
+        }
+
+        calculateDivingOperationPef()
+
+        function submitOperation(args){
+
+            let data_to_save = {
+                'question_id':args[0],
+                'answer':{
+                    'total':values.total,
+                    'entered_answers':entered_answers,
+                    'values':values,
+                }
+            }
+
+
+
+            submitAnswer(data_to_save)
+        }
+
+        //Useful
+
+        function submitAnswer(obj){
+            let route = "{{ url('app_submit_answer',{}, true) }}";
+
+            const xhttp = new XMLHttpRequest();
+            xhttp.onload = function() {
+                //console.log(this.responseText);
+                try {
+                    const jsonObject = JSON.parse(this.responseText);
+
+                    //console.log(jsonObject.status)
+                    if(jsonObject.status){
+
+
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "success";
+
+                        $('#sa-alert').trigger('click')
+
+
+                    }else{
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "warning";
+
+                        $('#sa-alert').trigger('click')
+                    }
+
+
+                } catch (error) {
+                    console.error('Error parsing JSON:', error);
+                }
+            }
+
+            // Convert to JSON and encode it
+            let dataToSend = "obj=" + encodeURIComponent(JSON.stringify(obj));
+            xhttp.open("POST", route, true);
+            xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xhttp.send(dataToSend );
+        }
+    </script>
+<!-- App js -->
+
+
+    <script>
+        $(function() {
+            $(".diesel-knob").knob({
+                release: function () {
+                    calculateDivingOperationPef();
+                }
+            });
+            $(".diesel-trips-knob").knob({
+                release: function () {
+                    calculateDivingOperationPef();
+                }
+            });
+
+            $(".gasoline-knob").knob({
+                release: function () {
+                    calculateDivingOperationPef();
+                }
+            });
+            $(".gasoline-trips-knob").knob({
+                release: function () {
+                    calculateDivingOperationPef();
+                }
+            });
+
+            $(".biodiesel-knob").knob({
+                release: function () {
+                    calculateDivingOperationPef();
+                }
+            });
+            $(".biodiesel-trips-knob").knob({
+                release: function () {
+                    calculateDivingOperationPef();
+                }
+            });
+
+            $(".lpg-knob").knob({
+                release: function () {
+                    calculateDivingOperationPef();
+                }
+            });
+            $(".lpg-trips-knob").knob({
+                release: function () {
+                    calculateDivingOperationPef();
+                }
+            });
+
+        });
+    </script>
+
+
+{% endblock %}

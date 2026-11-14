@@ -1,0 +1,55 @@
+{% set loc = app.request.locale %}
+{% set route = app.request.attributes.get('_route')|default('') %}
+{% macro item(href, label, icon, active) %}
+    <li class="nav-item{{ active ? ' active' : '' }}">
+        <a class="nav-link" href="{{ href }}">
+            <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="{{ icon }}"></i></span>
+            <span class="nav-link-title">{{ label|trans }}</span>
+        </a>
+    </li>
+{% endmacro %}
+{% set category_icons = {
+    'WATER_USAGE_AND_POLLUTION': 'bx bx-water',
+    'WATER_AND_ENERGY_CONSUMPTION': 'bx bx-bolt-circle',
+    'TRAVELLING': 'bx bx-trip',
+    'EQUIPMENT_AND_GEARS': 'mdi mdi-diving-scuba-tank',
+    'DIVING_OPERATIONS': 'mdi mdi-diving-scuba',
+    'WASTE_MANAGEMENT': 'bx bx-recycle',
+    'GREEN_PRACTICES': 'bx bx-leaf',
+} %}
+<aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+    <div class="container-fluid">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu" aria-controls="sidebar-menu" aria-expanded="false" aria-label="{{ 'Toggle navigation'|trans }}">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <a href="{{ path('home', {'_locale': loc}) }}" class="navbar-brand py-2">
+            <img src="{{ asset('images/logo-long-white.png') }}" alt="{{ app_name }}" class="logo-h-48">
+        </a>
+        <div class="collapse navbar-collapse" id="sidebar-menu">
+            <ul class="navbar-nav pt-lg-3">
+                {% if ('ROLE_ADMIN' in (app.user ? app.user.roles : [])) %}
+                    {{ _self.item(path('admin_dashboard', {'_locale': loc}), 'Dashboard', 'bx bx-home-circle', route == 'admin_dashboard') }}
+                    {{ _self.item(path('app_report_index'), 'Report', 'bx bx-bar-chart-alt-2', route starts with 'app_report') }}
+                    {{ _self.item(path('app_company_index', {'_locale': loc}), 'Companies', 'bx bx-buildings', route starts with 'app_company') }}
+                    {{ _self.item(path('app_user_index', {'_locale': loc}), 'Users', 'bx bx-user', route starts with 'app_user') }}
+                    {{ _self.item(path('app_category_index', {'_locale': loc}), 'Categories', 'bx bx-category', route starts with 'app_category') }}
+                    {{ _self.item(path('app_question_index', {'_locale': loc}), 'Questions', 'bx bx-list-check', route starts with 'app_question') }}
+                {% elseif ('ROLE_USER' in (app.user ? app.user.roles : [])) %}
+                    {{ _self.item(path('user_profile', {'_locale': loc}), 'Dashboard', 'bx bx-home-circle', route == 'user_profile') }}
+                    {% for category in categories %}
+                        {% if category.code in categorisRoutes|keys %}
+                            {{ _self.item(
+                                path(categorisRoutes[category.code], {'_locale': loc}),
+                                category.translate(loc, false).translatedName ?: category.translate('en', false).translatedName,
+                                category_icons[category.code]|default('bx bx-file'),
+                                route starts with categorisRoutes[category.code]
+                            ) }}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+                {{ _self.item(path('user_privacy_policy', {'_locale': loc}), 'Privacy', 'bx bx-shield-quarter', route == 'user_privacy_policy') }}
+                {{ _self.item(path('app_logout', {'_locale': loc}), 'Logout', 'bx bx-log-out', false) }}
+            </ul>
+        </div>
+    </div>
+</aside>

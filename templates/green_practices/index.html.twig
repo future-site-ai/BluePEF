@@ -1,0 +1,195 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName  }}{% endblock %}
+
+{% block stylesheets %}
+    <!-- Sweet Alert-->
+{% endblock %}
+
+{% block content %}
+
+    {{ component('breadcrumb', { pagetitle: app_name, title: category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }) }}
+
+
+
+
+    <div class="row">
+
+        <div class="col-md-6 mt-5 py-5 ">
+            <h1 style="font-size: 3rem">{{  category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }}</h1>
+            <div class="font-size-17 p-2" style="    text-align: justify;">
+
+                {{ category.translate(app.request.locale,false).getTranslatedDescription|raw?:category.translate('en',false).getTranslatedDescription|raw  }}
+            </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-center justify-content-center">
+            <div class="gbp-card-icon mx-auto" style="height:160px;font-size:4.5rem;max-width:320px"><i class="bx bx-leaf"></i></div>
+
+        </div>
+    </div>
+
+
+    {{ include('/green_practices/_navigation.html.twig') }}
+
+    {% for question in questions %}
+        {% set answer = answers[question.id] %}
+        <div class="row mt-4">
+            <div class="card ">
+                <div class="card-body">
+
+                    <h1 class="mb-5">{{ question.translate(app.request.locale,false).getTranslatedName?:question.translate('en',false).getTranslatedName }}</h1>
+
+                    <div>
+                        {{
+                        question.translate(app.request.locale,false).getTranslatedDescription?
+                        question.translate(app.request.locale,false).getTranslatedDescription|raw:
+                        question.translate('en',false).getTranslatedDescription?question.translate('en',false).getTranslatedDescription|raw
+                        }}
+                    </div>
+
+                    <div class="col-md-6">
+                        <textarea name="{{ question.code }}" id="green_{{ question.id }}" cols="30" rows="10" class="form-control" >{{ answer?answer.answer.text?:'':'' }}</textarea>
+                    </div>
+
+                    <div class="col-md-12"  >
+                        <h5 class="mt-2" style=" text-align: justify">
+                            After filling your answer, please click the button bellow to save the results
+                        </h5>
+                        {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                        <button class="btn btn-success w-md mt-2" onclick="submitGreen(['{{ question.id }}'])">Submit</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% endfor %}
+
+    <button type="button" class="visually-hidden" id="sa-alert">Click me</button>
+
+
+
+
+    {{ include('/green_practices/_navigation.html.twig') }}
+
+
+
+
+{% endblock %}
+
+{% block javascripts %}
+    <!-- App js -->
+    <!-- init js -->
+
+    <!-- Sweet Alerts js -->
+
+    <script>
+
+        var title;
+        var text;
+        var icon;
+
+        !function ($) {
+            "use strict";
+
+            var SweetAlert = function () {
+            };
+
+            //examples
+            SweetAlert.prototype.init = function () {
+
+
+                $('#sa-alert').click(function () {
+
+                    console.log(title,text,icon)
+                    Swal.fire(
+                        {
+                            title: title,
+                            text: text,
+                            icon: icon,
+                            showCancelButton: false,
+                            confirmButtonColor: '#556ee6',
+                            cancelButtonColor: "#f46a6a"
+                        }
+                    )
+                });
+            },
+                //init
+                $.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert
+        }(window.jQuery),
+            function ($) {
+                "use strict";
+                $.SweetAlert.init()
+            }(window.jQuery);
+
+
+    </script>
+
+
+    <script>
+
+
+        function submitGreen(args){
+            let data_to_save = {
+                'question_id':args[0],
+                'answer': {
+                   'text': $('#green_'+args[0]).val(),
+                }
+            }
+
+            console.log(data_to_save)
+            submitAnswer(data_to_save)
+        }
+
+
+        //Useful
+
+        function submitAnswer(obj){
+            let route = "{{ url('app_submit_answer',{}, true) }}";
+
+            const xhttp = new XMLHttpRequest();
+            xhttp.onload = function() {
+                //console.log(this.responseText);
+                try {
+                    const jsonObject = JSON.parse(this.responseText);
+
+                    //console.log(jsonObject.status)
+                    if(jsonObject.status){
+
+
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "success";
+
+                        $('#sa-alert').trigger('click')
+
+
+                    }else{
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "warning";
+
+                        $('#sa-alert').trigger('click')
+                    }
+
+
+                } catch (error) {
+                    console.error('Error parsing JSON:', error);
+                }
+            }
+
+            // Convert to JSON and encode it
+            let dataToSend = "obj=" + encodeURIComponent(JSON.stringify(obj));
+            xhttp.open("POST", route, true);
+            xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xhttp.send(dataToSend );
+        }
+
+
+
+    </script>
+
+
+
+
+
+{% endblock %}

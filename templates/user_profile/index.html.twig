@@ -1,0 +1,113 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ "Dashboard"|trans }}{% endblock %}
+
+{% block stylesheets %}
+
+    <style>
+        .card-img-overlay{
+            transition: .4s ease-in-out;
+        }
+        .card-img-overlay:hover {
+            box-shadow:  0 0 10px 2px #166c95;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+{#{{ component('breadcrumb', { pagetitle: app_name, title: "Dashboard"|trans }) }}#}
+
+    <div class="card" style="background: unset; box-shadow: unset">
+        <div class="card-body">
+
+
+
+            <div class="row">
+
+                {% set photos = {
+                    "TRAVELLING": asset('images/cover.svg'),
+                    "EQUIPMENT_AND_GEARS": asset('images/cover.svg'),
+                    "DIVING_OPERATIONS": asset('images/cover.svg'),
+                    "WASTE_MANAGEMENT": asset('images/cover.svg'),
+                    "WATER_AND_ENERGY_CONSUMPTION": asset('images/cover.svg'),
+                    "GREEN_PRACTICES": asset('images/cover.svg')
+                } %}
+
+                {% for category in categories %}
+
+                    {% set route = '#' %}
+                    {% if category.code in categorisRoutes|keys  %}
+                        {% set route =  path(categorisRoutes[ category.code ],{"_locale":app.request.locale})  %}
+                    {% endif %}
+
+                    <div class=" col-lg-2 col-md-6 d-flex justify-content-center align-items-center my-3">
+                        <div style=" position: relative">
+                            <a href="{{ route }}" class="" >
+                                <img class="card-img img-fluid" src=" {{ photos[ category.code ]}}" alt="Card image">
+                                <div class="card-img-overlay"  >
+                                    <h4 class=" text-white" style="color: #FFF!important;">{{ category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }}</h4>
+                                    <div  class=" font-size-18 text-white">
+
+                                    </div>
+                                    <p class="card-text">
+                                        <small class=""></small>
+                                    </p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                {% endfor %}
+
+
+
+            </div>
+
+
+            {% set categories = [
+                ['Travelling', 'TRAVELLING'],
+                ['Equipment & Gears', 'EQUIPMENT_AND_GEARS'],
+                ['Diving operations', 'DIVING_OPERATIONS'],
+                ['Waste Management', 'WASTE_MANAGEMENT'],
+                ['Water & Energy Consumption', 'WATER_AND_ENERGY_CONSUMPTION'],
+                ['Total', 'total']
+            ] %}
+
+            <div class="row mt-5">
+                {% for item in categories %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    {# Uncomment avatar block below if needed #}
+                                    <div class="avatar-xs me-3">
+                                        <span class="avatar-title rounded-circle bg-primary-subtle text-primary font-size-18">
+                                            <i class="bx bx-calculator"></i>
+                                        </span>
+                                    </div>
+                                    <h5 class=" mb-0">{{ item[0] }}</h5>
+                                </div>
+                                <div class="text-muted mt-4">
+                                    <h5><strong class="text-warning">{{ user_report[item[1]] }}</strong> (kgCO<sub>2</sub>eq)</h5>
+                                    <div class="d-flex visually-hidden">
+                                        <span class="badge badge-soft-success font-size-12">5000</span>
+                                        <span class="ms-2 text-truncate">Trees</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+
+
+        </div>
+    </div>
+
+
+{% endblock %}
+
+{% block javascripts %}
+<!-- App js -->
+{% endblock %}

@@ -1,0 +1,51 @@
+{% if app.user.roles[0]=="ROLE_ADMIN" %}
+
+
+
+
+    <div class="d-flex align-items-center justify-content-center my-5">
+        <nav aria-label="..." class="">
+            <ul class="pagination pagination-lg">
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('water_energy_consumption_admin',{"_locale":app.request.locale,'id':user.id}) }}" aria-label="Previous">
+                        <i class="mdi mdi-chevron-left"></i>
+
+                        <span class="d-none d-sm-inline"> Water & Energy Consumption</span>
+
+                    </a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="{{ path('green_practices_admin',{"_locale":app.request.locale,'id':user.id}) }}">Green Practices</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('travelling_admin',{"_locale":app.request.locale,'id':user.id}) }}" aria-label="Next">
+
+                        <span class="d-none d-sm-inline">Travelling</span>
+                        <i class="mdi mdi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+{% else %}
+    <div class="d-flex align-items-center justify-content-center my-5">
+        <nav aria-label="..." class="">
+            <ul class="pagination pagination-lg">
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('water_energy_consumption',{"_locale":app.request.locale}) }}" aria-label="Previous">
+                        <i class="mdi mdi-chevron-left"></i>
+
+                        <span class="d-none d-sm-inline"> Water & Energy Consumption</span>
+
+                    </a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="{{ path('green_practices',{"_locale":app.request.locale}) }}">Green Practices</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('travelling',{"_locale":app.request.locale}) }}" aria-label="Next">
+
+                        <span class="d-none d-sm-inline">Travelling</span>
+                        <i class="mdi mdi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+{% endif %}

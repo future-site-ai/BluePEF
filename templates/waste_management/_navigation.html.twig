@@ -1,0 +1,50 @@
+{% if app.user.roles[0]=="ROLE_ADMIN" %}
+
+
+    <div class="d-flex align-items-center justify-content-center my-5">
+        <nav aria-label="..." class="">
+            <ul class="pagination pagination-lg">
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('diving_operations_admin',{"_locale":app.request.locale,'id':user.id}) }}" aria-label="Previous">
+                        <i class="mdi mdi-chevron-left"></i>
+
+                        <span class="d-none d-sm-inline">Diving Operation</span>
+
+                    </a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="{{ path('waste_management_admin',{"_locale":app.request.locale,'id':user.id}) }}">Waste Management</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('water_energy_consumption_admin',{"_locale":app.request.locale,'id':user.id}) }}" aria-label="Next">
+
+                        <span class="d-none d-sm-inline">Water & Energy Consumption</span>
+                        <i class="mdi mdi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+{% else %}
+
+    <div class="d-flex align-items-center justify-content-center my-5">
+        <nav aria-label="..." class="">
+            <ul class="pagination pagination-lg">
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('diving_operations',{"_locale":app.request.locale}) }}" aria-label="Previous">
+                        <i class="mdi mdi-chevron-left"></i>
+
+                        <span class="d-none d-sm-inline">Diving Operation</span>
+
+                    </a>
+                </li>
+                <li class="page-item active"><a class="page-link" href="{{ path('waste_management',{"_locale":app.request.locale}) }}">Waste Management</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('water_energy_consumption',{"_locale":app.request.locale}) }}" aria-label="Next">
+
+                        <span class="d-none d-sm-inline">Water & Energy Consumption</span>
+                        <i class="mdi mdi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+{% endif %}

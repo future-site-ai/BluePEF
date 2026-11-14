@@ -1,0 +1,63 @@
+{% extends 'layouts/auth.html.twig' %}
+{% block title %}{{ 'Register'|trans }}{% endblock %}
+{% block auth_card %}
+    {% if email and password %}
+        <h2 class="h2 text-center mb-3">{{ 'Your anonymous account is ready'|trans }}</h2>
+        <p class="text-secondary">{{ 'No email or name is stored. Save these login details now: they are shown only once.'|trans }}</p>
+        <div class="mb-2"><strong>{{ 'Login'|trans }}:</strong> <code class="user-select-all">{{ email }}</code></div>
+        <div class="mb-3"><strong>{{ 'Password'|trans }}:</strong> <code class="user-select-all">{{ password }}</code></div>
+        <button type="button" class="btn btn-outline-primary w-100 mb-2" id="copyLoginInfoBtn"
+                data-email="{{ email }}" data-password="{{ password }}" data-url="{{ url('app_login', {'_locale': app.request.locale}) }}">
+            <i class="mdi mdi-content-copy me-1"></i> {{ 'Copy login details'|trans }}
+        </button>
+        <a href="{{ path('app_login', {'_locale': app.request.locale}) }}" class="btn btn-primary w-100">{{ 'Log in'|trans }}</a>
+    {% else %}
+        <h2 class="h2 text-center mb-3">{{ 'Create an anonymous account'|trans }}</h2>
+        <p class="text-secondary">{{ 'Choose where your diving centre is. You will get a login and password; no email or name is needed.'|trans }}</p>
+        {{ form_start(form) }}
+            <div class="mb-3">
+                {{ form_label(form.country, 'Country'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.country, {'attr': {'class': 'form-select select2' ~ (form.country.vars.valid ? '' : ' is-invalid')}}) }}
+                {{ form_errors(form.country) }}
+            </div>
+            <div class="mb-3 visually-hidden" id="city-container"></div>
+            <div class="form-footer">
+                <button type="submit" class="btn btn-primary w-100">{{ 'Create account'|trans }}</button>
+            </div>
+        {{ form_end(form) }}
+    {% endif %}
+{% endblock %}
+{% block auth_after %}
+    <div class="text-center text-secondary mt-3">
+        {{ 'Already have an account?'|trans }} <a href="{{ path('app_login', {'_locale': app.request.locale}) }}">{{ 'Sign in'|trans }}</a>
+    </div>
+{% endblock %}
+{% block javascripts %}
+<script>
+    $(document).on('click', '#copyLoginInfoBtn', function () {
+        const $btn = $(this);
+        const text = 'Login: ' + $btn.data('email') + '\nPassword: ' + $btn.data('password') + '\nURL: ' + $btn.data('url');
+        navigator.clipboard.writeText(text).then(function () {
+            $btn.html('<i class="mdi mdi-check-all me-1"></i> {{ 'Copied'|trans|e('js') }}');
+        });
+    });
+    const countrySelect = document.getElementById('register_company_user_country');
+    function loadCities() {
+        if (!countrySelect || !countrySelect.value) { return; }
+        const url = new URL('{{ url('app_get_cities_public') }}');
+        url.searchParams.set('country', countrySelect.value);
+        fetch(url.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+                const box = document.getElementById('city-container');
+                box.innerHTML = html;
+                box.classList.remove('visually-hidden');
+                $('#city-select').select2({ theme: 'bootstrap-5', width: '100%' });
+            });
+    }
+    if (countrySelect) {
+        $(countrySelect).on('change', loadCities);
+        loadCities();
+    }
+</script>
+{% endblock %}

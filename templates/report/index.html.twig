@@ -1,0 +1,97 @@
+{% extends 'layouts/base.html.twig' %}
+
+{% block title %}{{ "Report"|trans }}{% endblock %}
+{% block stylesheets %}
+
+
+
+
+{% endblock %}
+
+{% block content %}
+
+    {{ component('breadcrumb', { pagetitle: app_name, title: 'Report'|trans }) }}
+
+
+
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+
+                    <div class="d-flex flex-row-reverse bd-highlight mb-3">
+                        <div class="p-2 bd-highlight">
+
+                        </div>
+
+
+                    </div>
+
+                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
+                        <thead>
+                        <tr>
+                            <th>{{ "Id"|trans }}</th>
+                            <th>{{ "Company"|trans }}</th>
+                            <th>{{ "City"|trans }}</th>
+                            <th>{{ "Created At"|trans }}</th>
+                            <th>{{ "Travelling"|trans }}</th>
+                            <th>{{ "%"|trans }}</th>
+                            <th>{{ "Equipment & Gears"|trans }}</th>
+                            <th>{{ " %"|trans }}</th>
+                            <th>{{ "Diving operations"|trans }}</th>
+                            <th>{{ "%"|trans }}</th>
+                            <th>{{ "Waste Management"|trans }}</th>
+                            <th>{{ "%"|trans }}</th>
+                            <th>{{ "Water & Energy Consumption"|trans }}</th>
+                            <th>{{ "%"|trans }}</th>
+                            <th>{{ "Total"|trans }}</th>
+
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for report in all_reports %}
+                            {% set user = report['user']  %}
+                            {% set user_report = report['user_report']  %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.company?user.company.city?user.company.city.city }}</td>
+                                <td>{{  user.createdAt ? user.createdAt|date('Y-m-d H:m:s') : '' }}</td>
+                                <td>{{ user_report['TRAVELLING'] | round(2) }}</td>
+                                <td>{{ user_report['TRAVELLING%'] | round(2) }}</td>
+                                <td>{{ user_report['EQUIPMENT_AND_GEARS'] | round(2) }}</td>
+                                <td>{{ user_report['EQUIPMENT_AND_GEARS%'] | round(2) }}</td>
+                                <td>{{ user_report['DIVING_OPERATIONS'] | round(2) }}</td>
+                                <td>{{ user_report['DIVING_OPERATIONS%'] | round(2) }}</td>
+                                <td>{{ user_report['WASTE_MANAGEMENT'] | round(2) }}</td>
+                                <td>{{ user_report['WASTE_MANAGEMENT%'] | round(2) }}</td>
+                                <td>{{ user_report['WATER_AND_ENERGY_CONSUMPTION'] | round(2) }}</td>
+                                <td>{{ user_report['WATER_AND_ENERGY_CONSUMPTION%'] | round(2) }}</td>
+                                <td>{{ user_report['total']| round(2)  }}</td>
+
+                            </tr>
+
+                        {% endfor %}
+                        </tbody>
+                    </table>
+
+
+                </div>
+            </div>
+        </div> <!-- end col -->
+    </div> <!-- end row -->
+
+
+{% endblock %}
+
+{% block javascripts %}
+
+    <!-- Required datatable js -->
+    <!-- Buttons examples -->
+
+    <!-- Responsive examples -->
+
+    <!-- Datatable init js -->
+
+{% endblock %}

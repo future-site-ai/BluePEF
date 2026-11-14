@@ -1,0 +1,795 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName  }}{% endblock %}
+
+{% block stylesheets %}
+    <!-- Sweet Alert-->
+{% endblock %}
+
+{% block content %}
+
+{{ component('breadcrumb', { pagetitle: app_name, title: category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }) }}
+
+
+
+
+    <div class="row">
+
+        <div class="col-md-6 mt-5 py-5 ">
+            <h1 style="font-size: 3rem">{{  category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }}</h1>
+            <div class="font-size-17 p-2" style="    text-align: justify;">
+
+                {{ category.translate(app.request.locale,false).getTranslatedDescription|raw?:category.translate('en',false).getTranslatedDescription|raw  }}
+            </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-center justify-content-center">
+            <div class="gbp-card-icon mx-auto" style="height:160px;font-size:4.5rem;max-width:320px"><i class="mdi mdi-diving-scuba-tank"></i></div>
+
+        </div>
+    </div>
+
+
+    {% set suits_material_list = [
+            {'name': 'Neoprene', 'factor': factor('EQUIP_SUITS_NEOPRENE')},
+            {'name': 'Lycra / Spandex', 'factor': factor('EQUIP_SUITS_LYCRA_SPANDEX')},
+            {'name': 'Nylon', 'factor': factor('EQUIP_SUITS_NYLON')},
+            {'name': 'Polyester', 'factor': factor('EQUIP_SUITS_POLYESTER')},
+            {'name': 'Latex / Silicone', 'factor': factor('EQUIP_SUITS_LATEX_SILICONE')},
+            {'name': 'Crushed Neoprene Dry Suit', 'factor': factor('EQUIP_SUITS_CRUSHED_NEOPRENE_DRY')},
+            {'name': 'Trilaminate Dry Suit', 'factor': factor('EQUIP_SUITS_TRILAMINATE_DRY')},
+            {'name': 'Vulcanized Rubber Dry Suit', 'factor': factor('EQUIP_SUITS_VULCANIZED_RUBBER_DRY')},
+            {'name': 'others', 'factor': factor('EQUIP_SUITS_OTHERS')},
+        ] %}
+
+        {% set fins_material_list = [
+            {'name': 'Rubber', 'factor': factor('EQUIP_FINS_RUBBER')},
+            {'name': 'Thermoplastic Elastomers (TPE)', 'factor': factor('EQUIP_FINS_TPE')},
+            {'name': 'Polypropylene (PP)', 'factor': factor('EQUIP_FINS_PP')},
+            {'name': 'Silicone', 'factor': factor('EQUIP_FINS_SILICONE')},
+            {'name': 'Polycarbonate', 'factor': factor('EQUIP_FINS_POLYCARBONATE')},
+            {'name': 'PVC', 'factor': factor('EQUIP_FINS_PVC')},
+            {'name': 'ABS', 'factor': factor('EQUIP_FINS_ABS')},
+            {'name': 'others', 'factor': factor('EQUIP_FINS_OTHERS')},
+        ] %}
+
+        {% set tools_material_list = [
+            {'name': 'Rubber', 'factor': factor('EQUIP_TOOLS_RUBBER')},
+            {'name': 'Thermoplastic Elastomers (TPE)', 'factor': factor('EQUIP_TOOLS_TPE')},
+            {'name': 'Polypropylene (PP)', 'factor': factor('EQUIP_TOOLS_PP')},
+            {'name': 'Silicone', 'factor': factor('EQUIP_TOOLS_SILICONE')},
+            {'name': 'Polycarbonate', 'factor': factor('EQUIP_TOOLS_POLYCARBONATE')},
+            {'name': 'PVC', 'factor': factor('EQUIP_TOOLS_PVC')},
+            {'name': 'ABS', 'factor': factor('EQUIP_TOOLS_ABS')},
+            {'name': 'others', 'factor': factor('EQUIP_TOOLS_OTHERS')},
+        ] %}
+
+        {% set tanks_material_list = [
+            {'name': 'Aluminium', 'factor': factor('EQUIP_TANKS_ALUMINIUM')},
+            {'name': 'Steel', 'factor': factor('EQUIP_TANKS_STEEL')},
+            {'name': 'others', 'factor': factor('EQUIP_TANKS_OTHERS')},
+        ] %}
+
+    {% set compressor_list = [
+        {'name': 'Standard High‑Pressure Air Compressor', 'factor': factor('EQUIP_FILLING_STANDARD_HP')},
+        {'name': 'Partial‑Pressure Blending', 'factor': factor('EQUIP_FILLING_PARTIAL_PRESSURE')},
+        {'name': 'Continuous Blending', 'factor': factor('EQUIP_FILLING_CONTINUOUS')},
+        {'name': 'others', 'factor': factor('EQUIP_FILLING_OTHERS')},
+    ] %}
+
+
+    {{ include('/equipment_gears/_navigation.html.twig') }}
+
+
+    {% for question in questions %}
+        <div class="row mt-4">
+            <div class="card ">
+                <div class="card-body">
+
+                    <h1 class="mb-5">{{ question.translate(app.request.locale,false).getTranslatedName?:question.translate('en',false).getTranslatedName }}</h1>
+
+                    <div>
+                        {{
+                        question.translate(app.request.locale,false).getTranslatedDescription?
+                        question.translate(app.request.locale,false).getTranslatedDescription|raw:
+                        question.translate('en',false).getTranslatedDescription?question.translate('en',false).getTranslatedDescription|raw
+                        }}
+                    </div>
+                    {% if question.code == 'Q1_EQUIPMENT_AND_GEARS'  %}
+
+                        {% set answer = answers[question.id]  %}
+
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="row">
+
+                                    <div class="col-md-2 ">
+                                        <div class="card ">
+                                            <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-tshirt-crew"></i></div>
+                                            <div class="card-body">
+                                                <h4 class="card-title">{{ "Diving Suits"|trans }}</h4>
+                                                <div class="mt-3">
+                                                    <label for="suits-material" class="form-label">{{ "Suits Material"|trans }}</label>
+                                                    <select name="suits-material" class="form-control select2 " id="suits-material" onchange="calculatePef()">
+                                                        {% set selected_material = answer?answer.answer.entered_values.suits_material?:0:0  %}
+                                                        {% for material in suits_material_list %}
+                                                            <option value="{{ material['factor'] }}" {% if selected_material == material['factor']  %} selected {% endif %}>{{ material['name'] }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mt-3">
+                                                    <label for="suits-number" class="form-label">{{ "N. Suits" }}</label>
+                                                    <input type="number" min="0" value="{{ answer?answer.answer.entered_values.suits_number?:0:0 }}" name="suits-number" class="form-control" id="suits-number"  onchange="calculatePef()">
+                                                </div>
+                                            </div>
+
+                                            <div class="card-body text-primary">
+                                                <div class="text-center">
+                                                    <h5 class="" style="font-weight: bold">
+                                                        <span  class="suits-material-result" >{{ answer?answer.answer.answer_series_values.suits_material_result_value?:0:0 }}</span> (kgCO<sub>2</sub>eq)
+                                                    </h5>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="col-md-2 ">
+
+                                        <div class="card ">
+                                            <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-diving-flippers"></i></div>
+                                            <div class="card-body">
+                                                <h4 class="card-title">{{ "Fins"|trans }}</h4>
+                                                <div class="mt-3">
+                                                    <label for="fins-material" class="form-label">{{ "Fins"|trans }}</label>
+
+                                                    <select name="fins-material" class="form-control select2" id="fins-material"  onchange="calculatePef()">
+                                                        {% set selected_material = answer?answer.answer.entered_values.fins_material?:0:0  %}
+                                                        {% for material in fins_material_list %}
+                                                            <option value="{{ material['factor'] }}" {% if selected_material == material['factor']  %} selected {% endif %}>{{ material['name'] }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mt-3">
+                                                    <label for="fins-number" class="form-label">{{ "N. Fins" }}</label>
+                                                    <input type="number" min="0" value="{{ answer?answer.answer.entered_values.fins_number?:0:0 }}" name="masks-number" class="form-control" id="fins-number" onchange="calculatePef()">
+                                                </div>
+                                            </div>
+
+                                            <div class="card-body">
+
+                                                <div class="text-center text-warning">
+                                                    <h5 class="" style="font-weight: bold">
+                                                        <span  class="fins-material-result">{{ answer?answer.answer.answer_series_values.fins_material_result_value?:0:0 }}</span> (kgCO<sub>2</sub>eq)
+                                                    </h5>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                    <div class="col-md-2 ">
+
+                                        <div class="card ">
+                                            <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-diving-snorkel"></i></div>
+                                            <div class="card-body">
+                                                <h4 class="card-title">{{ "Masks, snorkels"|trans }}</h4>
+                                                <div class="mt-3">
+                                                    <label for="tools-material" class="form-label">{{ "Masks, snorkels Material"|trans }}</label>
+                                                    <select name="tools-material" class="form-control select2" id="tools-material"  onchange="calculatePef()">
+                                                        {% set selected_material = answer?answer.answer.entered_values.tools_material?:0:0  %}
+                                                        {% for material in tools_material_list %}
+                                                            <option value="{{ material['factor'] }}" {% if selected_material == material['factor']  %} selected {% endif %}>{{ material['name'] }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mt-3">
+                                                    <label for="tools-number" class="form-label">{{ "N. Masks/snorkels" }}</label>
+                                                    <input type="number" min="0" value="{{ answer?answer.answer.entered_values.tools_number?:0:0 }}" name="tools-number" class="form-control" id="tools-number" onchange="calculatePef()">
+                                                </div>
+                                            </div>
+
+                                            <div class="card-body">
+
+                                                <div class="text-center text-info">
+                                                    <h5 class="" style="font-weight: bold">
+                                                        <span  class="tools-material-result">{{ answer?answer.answer.answer_series_values.tools_material_result_value?:0:0 }}</span> (kgCO<sub>2</sub>eq)
+                                                    </h5>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+
+
+                                    </div>
+                                    <div class="col-md-2 ">
+                                        <div class="card ">
+                                            <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-diving-scuba-tank"></i></div>
+                                            <div class="card-body">
+                                                <h4 class="card-title">{{ "Tanks"|trans }}</h4>
+                                                <div class="mt-3">
+                                                    <label for="tanks-material" class="form-label">{{ "Tanks"|trans }}</label>
+                                                    <select name="tanks-material" class="form-control select2" id="tanks-material"  onchange="calculatePef()">
+                                                        {% set selected_material = answer?answer.answer.entered_values.tanks_material?:0:0  %}
+                                                        {% for material in tanks_material_list %}
+                                                            <option value="{{ material['factor'] }}"  {% if selected_material == material['factor']  %} selected {% endif %}>{{ material['name'] }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mt-3">
+                                                    <label for="tanks-number" class="form-label">{{ "N. Tanks" }}</label>
+                                                    <input type="number" min="0" value="{{ answer?answer.answer.entered_values.tanks_number?:0:0 }}" name="tanks-number" class="form-control" id="tanks-number" onchange="calculatePef()">
+                                                </div>
+                                            </div>
+
+                                            <div class="card-body text-danger">
+                                                <div class="text-center">
+                                                    <h5 class="" style="font-weight: bold">
+                                                        <span  class="tanks-material-result" >{{ answer?answer.answer.answer_series_values.tanks_material_result_value?:0:0 }}</span> (kgCO<sub>2</sub>eq)
+                                                    </h5>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                    <div class="col-md-2 ">
+                                        <div class="card ">
+                                            <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-lifebuoy"></i></div>
+                                            <div class="card-body">
+                                                <h4 class="card-title">{{ "BCD "|trans }} <span style="font-size: 9px">(Buoyancy Control Device)</span></h4>
+
+                                                <div class="mt-3">
+                                                    <label for="bcd-number" class="form-label">{{ "N. BCD" }}</label>
+                                                    <input type="number" min="0" value="{{ answer?answer.answer.entered_values.bcd_number?:0:0 }}" name="bcd-number" class="form-control" id="bcd-number"  onchange="calculatePef()">
+                                                </div>
+                                                <div class="mt-3" style="opacity: 0">
+                                                    <label for="xxxx-number" class="form-label">{{ "N" }}</label>
+                                                    <input type="number" min="0" name="xxxx-number" class="form-control" id="xxxx-number" >
+                                                </div>
+                                            </div>
+
+                                            <div class="card-body text-success"  style="margin-top: -7px">
+                                                <div class="text-center">
+                                                    <h5 class="" style="font-weight: bold">
+                                                        <span  class="bcd-material-result">{{ answer?answer.answer.answer_series_values.bcd_material_result_value?:0:0 }}</span> (kgCO<sub>2</sub>eq)
+                                                    </h5>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 ">
+                                        <div class="card ">
+                                            <div class="gbp-card-icon rounded-bottom-0"><i class="mdi mdi-gauge"></i></div>
+                                            <div class="card-body">
+                                                <h4 class="card-title">{{ "Regulator"|trans }}</h4>
+
+                                                <div class="mt-3">
+                                                    <label for="regulator-number" class="form-label">{{ "N. Regulators " }}</label>
+                                                    <input type="number" min="0"  value="{{ answer?answer.answer.entered_values.regulator_number?:0:0 }}"  name="regulator-number" class="form-control" id="regulator-number"  onchange="calculatePef()">
+                                                </div>
+                                                <div class="mt-3" style="opacity: 0">
+                                                    <label for="xxxxt-number" class="form-label">{{ "N" }}</label>
+                                                    <input type="number" min="0" name="xxxxt-number" class="form-control" id="xxxxt-number" >
+                                                </div>
+                                            </div>
+
+                                            <div class="card-body text-secondary"  style="margin-top: -7px">
+                                                <div class="text-center">
+                                                    <h5 class="" style="font-weight: bold">
+                                                        <span  class="regulator-material-result ">{{ answer?answer.answer.answer_series_values.regulator_material_result_value?:0:0 }}</span> (kgCO<sub>2</sub>eq)
+                                                    </h5>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 d-flex justify-content-center align-items-center">
+                                <div  style="max-width: 80% ; text-align: justify">
+                                    <h4 class="">
+                                        After Choosing the materials and inserting the amount of <strong> Equipment & Gears </strong>, please click the button bellow to save the results
+                                    </h4>
+                                    {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                                    <button class="btn btn-success w-md mt-5" onclick="submitTools(['{{ question.id }}'])">Submit</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                 <div>
+                                    <div id="equipment-gears-chart" data-colors='["--bs-primary", "--bs-warning", "--bs-info", "--bs-danger", "--bs-success", "--bs-secondary"]' class="apex-charts"></div>
+                                </div>
+                            </div>
+
+
+
+                        </div>
+
+
+                    {% endif %}
+
+                    {% if question.code == 'Q2_EQUIPMENT_AND_GEARS' %}
+                        {% set answer = answers[question.id]  %}
+
+
+                       <div class="row">
+                           <div class="col-md-4">
+                               <div class="card">
+                                   <div class="card-body">
+                                       <div class="mt-3">
+                                           <label for="filling-system" class="form-label">{{ "Filling System"|trans }}</label>
+                                           <select name="filling-system" class="form-control select2 " id="filling-system" onchange="calculateFillingPef()">
+                                               {% set selected_type = answer?answer.answer.entered_values.filling_system?:0:0  %}
+                                               {% for system in compressor_list %}
+                                                   <option value="{{ system['factor'] }}" {% if selected_type == system['factor']  %} selected {% endif %}>{{ system['name'] }}</option>
+                                               {% endfor %}
+                                           </select>
+                                       </div>
+
+                                       <div class="mt-3">
+                                           <label for="fill-number" class="form-label">{{ "Number of fill" }}</label>
+                                           <input type="number" min="0"  value="{{ answer?answer.answer.entered_values.filling_number?:0:0 }}" name="fill-number" class="form-control" id="fill-number"  onchange="calculateFillingPef()">
+                                       </div>
+                                   </div>
+                               </div>
+                           </div>
+
+                           <div class="col-md-8 d-flex justify-content-center align-items-center">
+
+
+                                <div class="row">
+
+                                    <div class="col-md-12">
+                                        <h4 class="fill-system-value mb-3 text-warning" style="font-weight: bold"> 0 (kgCO<sub>2</sub>eq)</h4>
+                                        <div class="progress filling-progress" style="height: 20px!important;">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="10000" ></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <div class="mt-4 mt-sm-0">
+                                            <div id="radialBar-chart" data-colors='["--bs-primary"]' class="apex-charts"></div>
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-md-12"  >
+                                        <h5 class="mt-2" style=" text-align: justify">
+                                            After Choosing the <strong>Filling System</strong> type and inserting the number of fill of the <strong> scuba cylinders </strong>, please click the button bellow to save the results
+                                        </h5>
+                                        {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                                        <button class="btn btn-success w-md mt-2" onclick="submitFills(['{{ question.id }}'])">Submit</button>
+                                        {% endif %}
+                                    </div>
+
+
+                                </div>
+
+                           </div>
+
+                       </div>
+
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    <button type="button" class="visually-hidden" id="sa-alert">Click me</button>
+
+
+
+    {{ include('/equipment_gears/_navigation.html.twig') }}
+
+
+
+{% endblock %}
+
+{% block javascripts %}
+    <!-- App js -->
+    <!-- init js -->
+
+    <!-- Sweet Alerts js -->
+
+    <script>
+
+        var title;
+        var text;
+        var icon;
+
+        !function ($) {
+            "use strict";
+
+            var SweetAlert = function () {
+            };
+
+            //examples
+            SweetAlert.prototype.init = function () {
+
+
+                $('#sa-alert').click(function () {
+
+                    console.log(title,text,icon)
+                    Swal.fire(
+                        {
+                            title: title,
+                            text: text,
+                            icon: icon,
+                            showCancelButton: false,
+                            confirmButtonColor: '#556ee6',
+                            cancelButtonColor: "#f46a6a"
+                        }
+                    )
+                });
+            },
+                //init
+                $.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert
+        }(window.jQuery),
+        function ($) {
+                "use strict";
+                $.SweetAlert.init()
+            }(window.jQuery);
+
+
+    </script>
+
+
+    <script>
+
+
+
+
+        function getChartColorsArray(e) {
+            if (null !== document.getElementById(e)) {
+                var t = document.getElementById(e).getAttribute("data-colors");
+                if (t) return (t = JSON.parse(t)).map((function (e) {
+                    var t = e.replace(" ", "");
+                    if (-1 === t.indexOf(",")) {
+                        var r = getComputedStyle(document.documentElement).getPropertyValue(t);
+                        return r || t
+                    }
+                    var a = e.split(",");
+                    if (2 == a.length) {
+                        var o = getComputedStyle(document.documentElement).getPropertyValue(a[0]);
+                        return o = "rgba(" + o + "," + a[1] + ")"
+                    }
+                    return t
+                }))
+            }
+        }
+        let max_co2 = 10000;
+        let series_values = [0,0,0,0,0,0];
+        let series_values_scaled = [0,0,0,0,0,0];
+        let answer_series_values = {
+            total:0,
+            suits_material_result_value:0,
+            fins_material_result_value:0,
+            tools_material_result_value:0,
+            tanks_material_result_value:0,
+            bcd_material_result_value:0,
+            regulator_material_result_value:0,
+        }
+        var obj = {
+            'suits_material':0,
+            'suits_number':0,
+            'fins_material':0,
+            'fins_number':0,
+            'tools_material': 0,
+            'tools_number':0,
+            'tanks_material':0,
+            'tanks_number':0,
+            'bcd_material': 0,
+            'bcd_number':0,
+            'regulator_material': 0,
+            'regulator_number':0,
+        };
+
+        function calculatePef(){
+            let suits_material = $('#suits-material');
+            let suits_number = $('#suits-number');
+
+            let fins_material = $('#fins-material');
+            let fins_number = $('#fins-number');
+
+            let tools_material = $('#tools-material');
+            let tools_number = $('#tools-number');
+
+            let tanks_material = $('#tanks-material');
+            let tanks_number = $('#tanks-number');
+
+            let bcd_number = $('#bcd-number');
+            let regulator_number = $('#regulator-number');
+
+             obj = {
+                'suits_material':suits_material.val(),
+                'suits_number':suits_number.val(),
+                'fins_material':fins_material.val(),
+                'fins_number':fins_number.val(),
+                'tools_material':tools_material.val(),
+                'tools_number':tools_number.val(),
+                'tanks_material':tanks_material.val(),
+                'tanks_number':tanks_number.val(),
+                'bcd_material': "{{ factor('EQUIP_BCD_FIXED') }}",
+                'bcd_number':bcd_number.val(),
+                'regulator_material': "{{ factor('EQUIP_REGULATOR_FIXED') }}",
+                'regulator_number':regulator_number.val(),
+            }
+
+
+            let suits_material_result = $('.suits-material-result');
+            let fins_material_result = $('.fins-material-result');
+            let tools_material_result = $('.tools-material-result');
+            let tanks_material_result = $('.tanks-material-result');
+            let bcd_material_result = $('.bcd-material-result');
+            let regulator_material_result = $('.regulator-material-result');
+
+            let suits_material_result_value = obj.suits_material * obj.suits_number;
+            let fins_material_result_value = obj.fins_material * obj.fins_number;
+            let tools_material_result_value = obj.tools_material * obj.tools_number;
+            let tanks_material_result_value = obj.tanks_material * obj.tanks_number;
+            let bcd_material_result_value = obj.bcd_material * obj.bcd_number;
+            let regulator_material_result_value = obj.regulator_material * obj.regulator_number;
+
+            suits_material_result.html(suits_material_result_value.toFixed(2));
+            fins_material_result.html(fins_material_result_value.toFixed(2));
+            tools_material_result.html(tools_material_result_value.toFixed(2));
+            tanks_material_result.html(tanks_material_result_value.toFixed(2));
+            bcd_material_result.html(bcd_material_result_value.toFixed(2));
+            regulator_material_result.html(regulator_material_result_value.toFixed(2));
+
+
+
+            series_values = [
+                suits_material_result_value,
+                fins_material_result_value,
+                tools_material_result_value,
+                tanks_material_result_value,
+                bcd_material_result_value,
+                regulator_material_result_value,
+            ];
+
+            const total = series_values.reduce((sum, value) => sum + value, 0);
+
+
+
+            answer_series_values = {
+                total:total.toFixed(2),
+                suits_material_result_value:suits_material_result_value.toFixed(2),
+                fins_material_result_value:fins_material_result_value.toFixed(2),
+                tools_material_result_value:tools_material_result_value.toFixed(2),
+                tanks_material_result_value:tanks_material_result_value.toFixed(2),
+                bcd_material_result_value:bcd_material_result_value.toFixed(2),
+                regulator_material_result_value:regulator_material_result_value.toFixed(2),
+            }
+
+            // Scale to percentage for display
+            series_values_scaled = series_values.map(v => (v / max_co2) * 100);
+
+            chart.updateSeries(series_values_scaled);
+
+        }
+
+        var walletBalanceColors = getChartColorsArray("equipment-gears-chart");
+        if (walletBalanceColors) {
+            var walletOptions = {
+                series: series_values,
+                chart: {height: 420, type: "radialBar"},
+                plotOptions: {
+                    radialBar: {
+                        min: 0,              // (optional) default is 0
+                        max: max_co2,
+                        offsetY: 0,
+                        startAngle: 0,
+                        endAngle: 270,
+                        hollow: {margin: 5, size: "40%", background: "transparent", image: void 0},
+                        track: {
+                            show: !0,
+                            startAngle: void 0,
+                            endAngle: void 0,
+                            background: "#f2f2f2",
+                            strokeWidth: "150%",
+                            opacity: 1,
+                            margin: 7,
+                            dropShadow: {enabled: !1, top: 0, left: 0, blur: 3, opacity: .5}
+                        },
+                        dataLabels: {
+                            name: {show: !0, fontSize: "16px", fontWeight: 600, offsetY: -10},
+                            value: {
+                                show: !0, fontSize: "14px", offsetY: 4, formatter: function (e) {
+                                    return Math.round((e / 100) * max_co2) + "(kgCO2ed)"
+                                }
+                            },
+                            total: {
+                                show: !0,
+                                label: "Total",
+                                color: "#373d3f",
+                                fontSize: "16px",
+                                fontFamily: void 0,
+                                fontWeight: 600,
+                                formatter: function (e) {
+                                    return e.globals.seriesTotals.reduce((function (e, t) {
+
+
+                                        return e + Math.round((t / 100) * max_co2)
+                                    }), 0) + "(kgCO2ed)"
+                                }
+                            }
+                        }
+                    }
+                },
+                stroke: {lineCap: "round"},
+                colors: walletBalanceColors,
+                labels: ["Diving Suits",'Fins', "Masks, snorkels", "Tanks", "BCD", "Regulator"],
+                legend: {show: !1}
+            };
+            (chart = new ApexCharts(document.querySelector("#equipment-gears-chart"), walletOptions)).render()
+        }
+
+
+
+        calculatePef()
+        function submitTools(args){
+            calculatePef()
+
+            let data_to_save = {
+                'question_id':args[0],
+                'answer':{
+                    'total': answer_series_values.total,
+                    'answer_series_values':answer_series_values,
+                    'entered_values':obj,
+                }
+            }
+
+            console.log(data_to_save)
+            submitAnswer(data_to_save)
+        }
+
+
+
+
+        // Filling
+        let filling_series = [0]
+        let max_co2_fill = 1500;
+        let fill_obj = {
+            'total':0,
+            'filling_system':0,
+            'filling_number':0,
+
+        }
+        function calculateFillingPef(){
+
+            let filling_system = $('#filling-system').val()
+            let filling_number = $('#fill-number').val()
+            let result_value = filling_system * filling_number;
+
+            filling_series = [Math.ceil((result_value) )];
+
+
+            fill_obj = {
+                'total': Math.ceil((result_value) ),
+                'filling_system':filling_system,
+                'filling_number':filling_number,
+
+            }
+
+            $('.fill-system-value').html(filling_series[0].toFixed(2) + " (kgCO2eq)" )
+            //chart_filling.updateSeries(filling_series);
+
+            // Calculate percentage width
+            let percent = Math.min((filling_series[0] / max_co2_fill) * 100, 100);
+            // Update progress bar width and value
+            $('.progress-bar')
+                .css('width', percent + '%')
+                .attr('aria-valuenow', filling_series[0]);
+        }
+
+
+        calculateFillingPef()
+        function submitFills(args){
+            calculateFillingPef()
+
+            let data_to_save = {
+                'question_id':args[0],
+                'answer':{
+                    'total': fill_obj.total,
+                    'answer_series_values':filling_series,
+                    'entered_values':fill_obj,
+                }
+            }
+
+            console.log(data_to_save)
+            submitAnswer(data_to_save)
+        }
+
+
+        //Useful
+
+        function submitAnswer(obj){
+            let route = "{{ url('app_submit_answer',{}, true) }}";
+
+            const xhttp = new XMLHttpRequest();
+            xhttp.onload = function() {
+                //console.log(this.responseText);
+                try {
+                    const jsonObject = JSON.parse(this.responseText);
+
+                    //console.log(jsonObject.status)
+                    if(jsonObject.status){
+
+
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "success";
+
+                        $('#sa-alert').trigger('click')
+
+
+                    }else{
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "warning";
+
+                        $('#sa-alert').trigger('click')
+                    }
+
+
+                } catch (error) {
+                    console.error('Error parsing JSON:', error);
+                }
+            }
+
+            // Convert to JSON and encode it
+            let dataToSend = "obj=" + encodeURIComponent(JSON.stringify(obj));
+            xhttp.open("POST", route, true);
+            xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xhttp.send(dataToSend );
+        }
+
+        /*var radialbarColors = getChartColorsArray("radialBar-chart");
+        if (radialbarColors) {
+            var chart_filling;
+            options = {
+                chart: {height: 430, type: "radialBar", offsetY: -10},
+                plotOptions: {
+                    radialBar: {
+                        startAngle: -135,
+                        endAngle: 135,
+                        dataLabels: {
+                            name: {fontSize: "13px", color: void 0, offsetY: 60},
+                            value: {
+                                offsetY: 22, fontSize: "16px", color: void 0, formatter: function (e) {
+                                    return Math.round((e / 100) * max_co2_fill) + "(kgCO2ed)"
+                                }
+                            }
+                        }
+                    }
+                },
+                colors: radialbarColors,
+                fill: {
+                    type: "gradient",
+                    gradient: {
+                        shade: "dark",
+                        shadeIntensity: .15,
+                        inverseColors: !1,
+                        opacityFrom: 1,
+                        opacityTo: 1,
+                        stops: [0, 50, 65, 91]
+                    }
+                },
+                stroke: {dashArray: 4},
+                series: filling_series,
+                labels: ["Filling System"]
+            };
+            (chart_filling = new ApexCharts(document.querySelector("#radialBar-chart"), options)).render()
+        }*/
+
+    </script>
+
+
+
+
+
+{% endblock %}

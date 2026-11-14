@@ -1,0 +1,47 @@
+{% if app.user.roles[0]=="ROLE_ADMIN" %}
+    <div class="d-flex align-items-center justify-content-center my-5">
+        <nav aria-label="..." class="">
+            <ul class="pagination pagination-lg">
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('green_practices_admin',{"_locale":app.request.locale,'id':user.id}) }}" aria-label="Previous">
+                        <i class="mdi mdi-chevron-left"></i>
+                        <span class="d-none d-sm-inline">Green Practices</span>
+
+                    </a>
+                </li>
+
+                <li class="page-item active"><a class="page-link" href="{{ path('travelling_admin',{"_locale":app.request.locale,'id':user.id}) }}">Travelling</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('equipment_and_gears_admin',{"_locale":app.request.locale,'id':user.id}) }}" aria-label="Next">
+
+                        <span class="d-none d-sm-inline">Equipment & Gears</span>
+                        <i class="mdi mdi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+{% else %}
+    <div class="d-flex align-items-center justify-content-center my-5">
+        <nav aria-label="..." class="">
+            <ul class="pagination pagination-lg">
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('green_practices',{"_locale":app.request.locale}) }}" aria-label="Previous">
+                        <i class="mdi mdi-chevron-left"></i>
+                        <span class="d-none d-sm-inline">Green Practices</span>
+
+                    </a>
+                </li>
+
+                <li class="page-item active"><a class="page-link" href="{{ path('travelling',{"_locale":app.request.locale}) }}">Travelling</a></li>
+                <li class="page-item">
+                    <a class="page-link" href="{{ path('equipment_and_gears',{"_locale":app.request.locale}) }}" aria-label="Next">
+
+                        <span class="d-none d-sm-inline">Equipment & Gears</span>
+                        <i class="mdi mdi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+{% endif %}

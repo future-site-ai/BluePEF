@@ -1,0 +1,41 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ "Dashboard"|trans }}{% endblock %}
+
+{% block stylesheets %}
+
+{% endblock %}
+
+{% block content %}
+
+
+
+    <!-- hero section start -->
+    <section class="section hero-section bg-ico-hero" id="home">
+        <div class="bg-overlay bg-primary" style="background-color: #058eb9 !important;"></div>
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5">
+                    <div class="text-white-50">
+                        <img src="{{ asset('images/logo-long-white.png') }}"  alt="" style="max-width: 100%">
+                        <p class="font-size-14">BluePEF measures diving companies' environmental impact, helping reduce carbon footprint, optimise sustainability, and meet EU eco-label standards.</p>
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 col-md-8 col-sm-10 ms-lg-auto">
+                    <div class="gbp-card-icon mx-auto" style="height:160px;font-size:4.5rem;max-width:320px"><i class="mdi mdi-diving-scuba"></i></div>
+                </div>
+            </div>
+            <!-- end row -->
+        </div>
+        <!-- end container -->
+    </section>
+    <!-- hero section end -->
+
+{% endblock %}
+
+{% block javascripts %}
+<!-- App js -->
+{% endblock %}

@@ -1,0 +1,344 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName  }}{% endblock %}
+
+{% block stylesheets %}
+    <!-- Sweet Alert-->
+{% endblock %}
+
+{% block content %}
+
+{{ component('breadcrumb', { pagetitle: app_name, title: category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }) }}
+
+
+    <div class="row">
+
+        <div class="col-md-6 mt-5 py-5 ">
+            <h1 style="font-size: 3rem">{{  category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }}</h1>
+            <div class="font-size-17 p-2" style="    text-align: justify;">
+
+                {{ category.translate(app.request.locale,false).getTranslatedDescription|raw?:category.translate('en',false).getTranslatedDescription|raw  }}
+            </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-center justify-content-center">
+            <div class="gbp-card-icon mx-auto" style="height:160px;font-size:4.5rem;max-width:320px"><i class="bx bx-water"></i></div>
+
+        </div>
+    </div>
+
+
+    {{ include('/water_energy_consumption/_navigation.html.twig') }}
+
+
+
+    {% for question in questions %}
+        {% set answer = answers[question.id] %}
+        <div class="row mt-4">
+            <div class="card ">
+                <div class="card-body">
+
+                    <h1 class="mb-5">{{ question.translate(app.request.locale,false).getTranslatedName?:question.translate('en',false).getTranslatedName }}</h1>
+
+                    <div>
+                        {{
+                        question.translate(app.request.locale,false).getTranslatedDescription?
+                        question.translate(app.request.locale,false).getTranslatedDescription|raw:
+                        question.translate('en',false).getTranslatedDescription?question.translate('en',false).getTranslatedDescription|raw
+                        }}
+                    </div>
+                    {% if question.code == 'Q1_WATER_AND_ENERGY_CONSUMPTION' %}
+
+                        {% set variables = {
+
+                            "0": ["Green energy (wind, solar, hydro)", factor('ENERGY_GREEN')],
+                            "1": ["Grid electricity", factor('ENERGY_GRID')],
+                            "2": ["Diesel generator", factor('ENERGY_DIESEL_GENERATOR')],
+                            "3": ["Biofuel / Biodiesel", factor('ENERGY_BIOFUEL')],
+                        }
+                        %}
+
+
+
+                        <div class="row mb-5">
+                            <div class="col-md-6">
+                                <div class="col-md-6 mt-3 ">
+                                    <label for="energy-source" class="form-label">{{ "Energy source" }}</label>
+                                    <select name="energy-source" id="energy-source" class=" form-control" onchange="calculateEnergyPEF()">
+                                        {% set selected_type = answer?answer.answer.entered_answers.energy_type?:0:0  %}
+                                        {% for option in variables %}
+                                            <option value="{{ option[1] }}" {% if selected_type == option[1]  %} selected {% endif %}>{{ option[0] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mt-3">
+                                    <label for="energy-amount" class="form-label">{{ "Total electricity consumption   (kWh)" }}</label>
+                                    <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.energy_amount?:0:0 }}" name="energy-amount" class="form-control" id="energy-amount"  onchange="calculateEnergyPEF()">
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-md-4 d-flex align-items-center justify-content-center">
+                                <div class="row">
+                                    <h3 class="pb-2 text-center ">Electricity Impact</h3>
+                                    <div class="col-md-12 text-center   text-primary h2" style="font-weight: bold">
+
+                                        <span class="energy-results">0</span>  (kgCO<sub>2</sub>eq)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="row">
+                            <div class="col-md-12 mt-5 "  >
+
+                                {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                                <button class="btn btn-success w-xl mt-2" onclick="submitEnergyConsumption(['{{ question.id }}'])">Submit</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if question.code == 'Q2_WATER_AND_ENERGY_CONSUMPTION' %}
+
+                        {% set variables = {
+
+                            "0": ["Rain‑water harvesting on‑site", factor('WATER_RAIN_HARVEST'), 0],
+                            "1": ["Municipal / local supply ", factor('WATER_MUNICIPAL'), 0],
+                            "2": ["Desalinated seawater", factor('WATER_DESALINATED'), 0],
+                            "3": ["Imported from mainland", factor('WATER_IMPORTED_MAINLAND'), 1],
+                        }
+                        %}
+
+
+
+                        <div class="row mb-5">
+                            <div class="col-md-6">
+                                <div class="col-md-6 mt-3 ">
+                                    <label for="water-source" class="form-label">{{ "Water source" }}</label>
+                                    <select name="water-source" id="water-source" class=" form-control" onchange="calculateWaterPEF()">
+                                        {% set selected_type = answer?answer.answer.entered_answers.water_type?:0:0  %}
+                                        {% for option in variables %}
+                                            <option value="{{ option[1] }}" {% if selected_type == option[1]  %} selected {% endif %} data-imported="{{ option[2] }}">{{ option[0] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mt-3">
+                                    <label for="water-amount" class="form-label">{{ "Total water consumption   (m3)" }}</label>
+                                    <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.water_amount?:0:0 }}" name="water-amount" class="form-control" id="water-amount"  onchange="calculateWaterPEF()">
+                                </div>
+
+                                <div class="col-md-6 mt-3 visually-hidden imported">
+                                    <label for="imported-distance" class="form-label">{{ "Distance from where water imported  (km)" }}</label>
+                                    <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.distance?:0:0 }}" name="imported-distance" class="form-control" id="imported-distance"  onchange="calculateWaterPEF()">
+                                </div>
+                            </div>
+
+
+                            <div class="col-md-4 d-flex align-items-center justify-content-center">
+                                <div class="row">
+                                    <h3 class="pb-2 text-center ">Water Impact</h3>
+                                    <div class="col-md-12 text-center   text-primary h2" style="font-weight: bold">
+
+                                        <span class="water-results">0</span>  (kgCO<sub>2</sub>eq)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mt-5 "  >
+
+                                {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                                <button class="btn btn-success w-xl mt-2" onclick="submitWaterConsumption(['{{ question.id }}'])">Submit</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+    <button type="button" class="visually-hidden" id="sa-alert">Click me</button>
+
+
+    {{ include('/water_energy_consumption/_navigation.html.twig') }}
+
+
+
+{% endblock %}
+
+{% block javascripts %}
+
+    <!-- Sweet Alerts js -->
+
+    <script>
+
+        var title;
+        var text;
+        var icon;
+
+        !function ($) {
+            "use strict";
+
+            var SweetAlert = function () {
+            };
+
+            //examples
+            SweetAlert.prototype.init = function () {
+
+
+                $('#sa-alert').click(function () {
+
+                    console.log(title,text,icon)
+                    Swal.fire(
+                        {
+                            title: title,
+                            text: text,
+                            icon: icon,
+                            showCancelButton: false,
+                            confirmButtonColor: '#556ee6',
+                            cancelButtonColor: "#f46a6a"
+                        }
+                    )
+                });
+            },
+                //init
+                $.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert
+        }(window.jQuery),
+            function ($) {
+                "use strict";
+                $.SweetAlert.init()
+            }(window.jQuery);
+
+
+    </script>
+    <script>
+
+        let energyValues={};
+        let energyDataEntered={};
+        function calculateEnergyPEF(){
+            let energy_type = $('#energy-source').val();
+            let energy_amount = $('#energy-amount').val()
+            $('.energy-results').html((energy_type * energy_amount).toFixed(2))
+
+            energyDataEntered = {
+                'energy_type':energy_type,
+                'energy_amount':energy_amount,
+            }
+            energyValues = {
+                'total': (energy_type * energy_amount).toFixed(2),
+            }
+
+        }
+
+
+        calculateEnergyPEF()
+        function submitEnergyConsumption(args){
+            calculateEnergyPEF()
+            let data_to_save = {
+                'question_id':args[0],
+                'answer':{
+                    'total':energyValues.total,
+                    'entered_answers':energyDataEntered,
+                    'values':energyValues,
+                }
+            }
+            submitAnswer(data_to_save)
+        }
+
+
+        let waterValues={};
+        let waterDataEntered={};
+        function calculateWaterPEF(){
+            let water_type = $('#water-source').val();
+            let water_amount = $('#water-amount').val()
+
+            var importedValue = $('#water-source option:selected').data('imported');
+            let distance = $('#imported-distance').val();
+            console.log(importedValue)
+            let total = 0.0;
+            if(importedValue === 1){
+                $('.imported').removeClass('visually-hidden')
+                $('.water-results').html(( (water_type * water_amount) + ({{ factor('WATER_IMPORTED_TRANSPORT') }} * distance) ).toFixed(2))
+                total = ( (water_type * water_amount) + ({{ factor('WATER_IMPORTED_TRANSPORT') }} * distance) ).toFixed(2)
+            }else{
+                $('.imported').addClass('visually-hidden');
+                $('#imported-distance').val(0)
+                $('.water-results').html((water_type * water_amount).toFixed(2))
+                total = (water_type * water_amount).toFixed(2)
+            }
+
+            waterDataEntered = {
+                'water_type':water_type,
+                'water_amount':water_amount,
+                'distance':distance,
+            }
+            waterValues = {
+                'total': total,
+            }
+
+        }
+
+        calculateWaterPEF()
+        function submitWaterConsumption(args){
+            calculateWaterPEF()
+            let data_to_save = {
+                'question_id':args[0],
+                'answer':{
+                    'total':waterValues.total,
+                    'entered_answers':waterDataEntered,
+                    'values':waterValues,
+                }
+            }
+            submitAnswer(data_to_save)
+        }
+        //Useful
+
+        function submitAnswer(obj){
+            let route = "{{ url('app_submit_answer',{}, true) }}";
+
+            const xhttp = new XMLHttpRequest();
+            xhttp.onload = function() {
+                //console.log(this.responseText);
+                try {
+                    const jsonObject = JSON.parse(this.responseText);
+
+                    //console.log(jsonObject.status)
+                    if(jsonObject.status){
+
+
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "success";
+
+                        $('#sa-alert').trigger('click')
+
+
+                    }else{
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "warning";
+
+                        $('#sa-alert').trigger('click')
+                    }
+
+
+                } catch (error) {
+                    console.error('Error parsing JSON:', error);
+                }
+            }
+
+            // Convert to JSON and encode it
+            let dataToSend = "obj=" + encodeURIComponent(JSON.stringify(obj));
+            xhttp.open("POST", route, true);
+            xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xhttp.send(dataToSend );
+        }
+    </script>
+<!-- App js -->
+
+{% endblock %}

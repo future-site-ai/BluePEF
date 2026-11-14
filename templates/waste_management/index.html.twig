@@ -1,0 +1,904 @@
+{% extends 'layouts/base.html.twig' %}
+{% block title %}{{ category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName  }}{% endblock %}
+
+{% block stylesheets %}
+
+    <!-- Sweet Alert-->
+
+{% endblock %}
+
+{% block content %}
+
+{{ component('breadcrumb', { pagetitle: app_name, title: category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }) }}
+
+
+    <div class="row">
+
+        <div class="col-md-6 mt-5 pt-5 ">
+            <h1 style="font-size: 3rem">{{  category.translate(app.request.locale,false).getTranslatedName?:category.translate('en',false).getTranslatedName }}</h1>
+            <div class="font-size-17 p-2" style="    text-align: justify;">
+
+                {{ category.translate(app.request.locale,false).getTranslatedDescription|raw?:category.translate('en',false).getTranslatedDescription|raw  }}
+            </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-center justify-content-center">
+            <div class="gbp-card-icon mx-auto" style="height:160px;font-size:4.5rem;max-width:320px"><i class="bx bx-recycle"></i></div>
+
+        </div>
+    </div>
+
+  {% set classes_bg = [
+        {  class: 'bg-primary-subtle' },
+        {  class: 'bg-success-subtle' },
+        {  class: 'bg-info-subtle' },
+        {  class: 'bg-warning-subtle' },
+        {  class: 'bg-danger-subtle' },
+        {  class: 'bg-secondary-subtle' },
+        {  class: 'bg-primary-subtle' },
+    ] %}
+
+
+    {{ include('/waste_management/_navigation.html.twig') }}
+
+
+
+
+    {% for question in questions %}
+        {% set class_item = classes_bg[loop.index0 % classes_bg|length] %}
+        <div class="row mt-4 ">
+            <div class="card ">
+                <div class="card-body ">
+
+                    <h1 class="mb-5">{{ question.translate(app.request.locale,false).getTranslatedName?:question.translate('en',false).getTranslatedName }}</h1>
+
+                    <div>
+                        {{
+                        question.translate(app.request.locale,false).getTranslatedDescription?
+                        question.translate(app.request.locale,false).getTranslatedDescription|raw:
+                        question.translate('en',false).getTranslatedDescription?question.translate('en',false).getTranslatedDescription|raw
+                        }}
+                    </div>
+
+                    {% set answer = answers[question.id] %}
+
+                    {% if question.code == 'Q1_WASTE_MANAGEMENT' %}
+
+
+                        <div class="">
+
+
+                            {% set equipmentCategories = [
+                                { label: 'Diving Suits', class: '', id: 'suits' },
+                                { label: 'Fins, Masks, Snorkels', class: '', id: 'tools' },
+                                { label: 'BCDs', class: '', id: 'bcds' },
+                                { label: 'Regulators', class: '', id: 'regulators' },
+                                { label: 'Aluminium Tanks', class: '', id: 'aluminium-tanks' },
+                                { label: 'Steel Tanks', class: '', id: 'steel-tanks' },
+                            ] %}
+
+                            {% for category in equipmentCategories %}
+                                <div class="{{ category.class }} row py-2">
+                                    <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                        <div class="d-flex justify-content-center align-items-center" style="width: 100px; height: 100px; border-radius: 50%; background: #345">
+                                            <h6 class="text-center text-white" style="margin: unset">{{ category.label }}</h6>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2 mt-3 d-flex justify-content-center align-items-center">
+                                        <div class="w-100">
+                                            <label for="{{ category.id }}-recycling-amount" class="form-label">Recycling Waste(kg)</label>
+                                            <input type="number" min="0" value="{{ answer?answer.answer.entered_answers['recycling_'~category.id~'_amount']?:0:0 }}" name="{{ category.id }}-recycling-amount" class="form-control" id="{{ category.id }}-recycling-amount" onchange="calculateWasteDivingPEF()">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2 mt-3 d-flex justify-content-center align-items-center">
+                                        <div class="w-100">
+                                            <label for="{{ category.id }}-waste-amount" class="form-label">Landfill Waste (kg)</label>
+                                            <input type="number" min="0" value="{{ answer?answer.answer.entered_answers['waste_'~category.id~'_amount']?:0:0 }}" name="{{ category.id }}-waste-amount" class="form-control" id="{{ category.id }}-waste-amount" onchange="calculateWasteDivingPEF()">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3 mt-3 ">
+                                        <div class="card mini-stats-wid ">
+                                            <div class="card-body ">
+
+                                                <div class="d-flex flex-wrap">
+                                                    <div class="me-3">
+                                                        <p class="text-muted mb-2">Recycling Impact</p>
+                                                        <h5 class="mb-0">
+                                                            <span class="{{ category.id }}-recycling-result">0</span>
+                                                            (kgCO<sub>2</sub>eq)
+                                                        </h5>
+                                                    </div>
+
+                                                    <div class="avatar-sm ms-auto">
+                                                        <div class="avatar-title bg-light rounded-circle text-success font-size-20">
+                                                            <i class="fas fa-recycle fa-spin"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3 mt-3  ">
+                                        <div class="card mini-stats-wid ">
+                                            <div class="card-body ">
+
+                                                <div class="d-flex flex-wrap">
+                                                    <div class="me-3">
+                                                        <p class="text-muted mb-2">Landfill Impact</p>
+                                                        <h5 class="mb-0">
+                                                            <span class="{{ category.id }}-waste-result">0</span>
+                                                            (kgCO<sub>2</sub>eq)
+                                                        </h5>
+                                                    </div>
+
+                                                    <div class="avatar-sm ms-auto">
+                                                        <div class="avatar-title bg-light rounded-circle text-danger font-size-20">
+                                                            <i class="fas fa-trash bx-tada"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+
+                        </div>
+                        <div class="row mt-5">
+
+
+                            <div class="col-md-4 text-center">
+                                <h5 class="pb-2">Diving Operation Recycling Impact</h5>
+                                <div class="text-success h3 mt-2" style="font-weight: bold"><span class="diving-recycling-total ">0</span>(kgCO<sub>2</sub>eq)</div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h5 class="pb-2">Diving Operation Landfill Impact</h5>
+                                <div class=" text-danger h3 mt-2" style="font-weight: bold"><span class="diving-waste-total">0</span>(kgCO<sub>2</sub>eq)</div>
+                            </div>
+                            <div class="col-md-4 text-center ">
+                                <h5 class="pb-2">Diving Operation Total Impact</h5>
+                                <div class="text-primary h3 mt-2" style="font-weight: bold"><span class="diving-total ">0</span>(kgCO<sub>2</sub>eq)</div>
+                            </div>
+
+                            <div class="col-md-12 mt-5 "  >
+                                {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                                <button class="btn btn-success w-xl mt-2" onclick="submitDivingWaste(['{{ question.id }}'])">Submit</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if question.code == 'Q2_WASTE_MANAGEMENT' %}
+
+
+                        <div class="">
+
+
+
+
+                            {% set equipmentCategories = [
+                                { label: 'Plastic', class: '', id: 'plastic' },
+                                { label: 'Metal', class: '', id: 'metal' },
+                                { label: 'Paper & Cardboard', class: '', id: 'paper' },
+                                { label: 'Glass', class: '', id: 'glass' },
+                                { label: 'Organic', class: '', id: 'organic' },
+                                { label: 'Dangerous products', class: '', id: 'dangerous-products' },
+                                { label: 'Electronic devices ', class: '', id: 'electronic-devices' },
+                            ] %}
+
+                            {% for category in equipmentCategories %}
+                                <div class="{{ category.class }} row py-2">
+                                    <div class="col-md-2 d-flex justify-content-center align-items-center">
+                                        <div class="d-flex justify-content-center align-items-center" style="width: 100px; height: 100px; border-radius: 50%; background: #345">
+                                            <h6 class="text-center text-white" style="margin: unset">{{ category.label }}</h6>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2 mt-3 d-flex justify-content-center align-items-center">
+                                        <div class="w-100">
+                                            <label for="{{ category.id }}-recycling-amount" class="form-label">Recycling Waste(kg)</label>
+                                            <input type="number" min="0" value="{{ answer?answer.answer.entered_answers['recycling_'~category.id~'_amount']?:0:0 }}" name="{{ category.id }}-recycling-amount" class="form-control" id="{{ category.id }}-recycling-amount" onchange="calculateWasteOfficePEF()">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2 mt-3 d-flex justify-content-center align-items-center">
+                                        <div class="w-100">
+                                            <label for="{{ category.id }}-waste-amount" class="form-label">Landfill Waste (kg)</label>
+                                            <input type="number" min="0" value="{{ answer?answer.answer.entered_answers['waste_'~category.id~'_amount']?:0:0 }}" name="{{ category.id }}-waste-amount" class="form-control" id="{{ category.id }}-waste-amount" onchange="calculateWasteOfficePEF()">
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3 mt-3  ">
+                                        <div class="card mini-stats-wid ">
+                                            <div class="card-body ">
+
+                                                <div class="d-flex flex-wrap">
+                                                    <div class="me-3">
+                                                        <p class="text-muted mb-2">Recycling Impact</p>
+                                                        <h5 class="mb-0">
+                                                            <span class="{{ category.id }}-recycling-result">0</span>
+                                                            (kgCO<sub>2</sub>eq)
+                                                        </h5>
+                                                    </div>
+
+                                                    <div class="avatar-sm ms-auto">
+                                                        <div class="avatar-title bg-light rounded-circle text-success font-size-20">
+                                                            <i class="fas fa-recycle fa-spin"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3 mt-3  ">
+                                        <div class="card mini-stats-wid ">
+                                            <div class="card-body ">
+
+                                                <div class="d-flex flex-wrap">
+                                                    <div class="me-3">
+                                                        <p class="text-muted mb-2">Landfill Impact</p>
+                                                        <h5 class="mb-0">
+                                                            <span class="{{ category.id }}-waste-result">0</span>
+                                                            (kgCO<sub>2</sub>eq)
+                                                        </h5>
+                                                    </div>
+
+                                                    <div class="avatar-sm ms-auto">
+                                                        <div class="avatar-title bg-light rounded-circle text-danger font-size-20">
+                                                            <i class="fas fa-trash bx-tada"></i>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+
+
+
+                        <div class="row mt-5">
+
+
+                            <div class="col-md-4 text-center">
+                                <h5 class="pb-2">Office Recycling Impact</h5>
+                                <div class="text-success h3 mt-2" style="font-weight: bold"><span class="office-recycling-total ">0</span>(kgCO<sub>2</sub>eq)</div>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h5 class="pb-2">Office Landfill Impact</h5>
+                                <div class=" text-danger h3 mt-2" style="font-weight: bold"><span class="office-waste-total">0</span>(kgCO<sub>2</sub>eq)</div>
+                            </div>
+                            <div class="col-md-4 text-center ">
+                                <h5 class="pb-2">Office Total Impact</h5>
+                                <div class="text-primary h3 mt-2" style="font-weight: bold"><span class="office-total ">0</span>(kgCO<sub>2</sub>eq)</div>
+                            </div>
+
+                            <div class="col-md-12 mt-5 "  >
+                                {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                                <button class="btn btn-success w-xl mt-2" onclick="submitOfficeWaste(['{{ question.id }}'])">Submit</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if question.code == 'Q3_WASTE_MANAGEMENT' %}
+
+
+                        {% set vehicles = {
+                            (factor('WASTE_TRANSPORT_RIGID_DIESEL_TRUCK')): 'Rigid diesel refuse truck',
+                            (factor('WASTE_TRANSPORT_SMALL_CARGO_SHIP')): 'Small coastal/general-cargo ship',
+                            (factor('WASTE_TRANSPORT_OTHERS')): 'Others'
+                        } %}
+                        <div class="row">
+                         <div class="col-md-6">
+                             <h2 class="text-center">Diving waste</h2>
+                             <div class="col-md-12 mt-3 p-5">
+                                 <label for="diving-auto" class="form-label">{{ "Vehicle type" }}</label>
+                                 <select name="diving-auto" id="diving-auto" class=" form-control" onchange="calculateWasteTransportPEF()">
+                                     {% set selected_type = answer?answer.answer.entered_answers.diving_auto?:0:0  %}
+                                     {% for value, label in vehicles %}
+                                         <option value="{{ value }}" {% if selected_type == value %} selected {% endif %} >{{ label }}</option>
+                                     {% endfor %}
+                                 </select>
+                             </div>
+                             <div class=" row  p-5">
+                                 <div class="col-md-6 mt-3">
+                                     <label for="diving-recycling-distance" class="form-label">{{ "Recycling Distance (km)" }}</label>
+                                     <input type="number" min="0"  value="{{ answer?answer.answer.entered_answers.diving_recycling_distance?:0:0 }}" name="diving-recycling-distance" class="form-control" id="diving-recycling-distance"  onchange="calculateWasteTransportPEF()">
+                                 </div>
+
+                                 <div class="col-md-6 mt-3">
+                                     <label for="diving-waste-distance" class="form-label">{{ "Landfill/treatment Distance  (km)" }}</label>
+                                     <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.diving_waste_distance?:0:0 }}" name="diving-waste-distance" class="form-control" id="diving-waste-distance"  onchange="calculateWasteTransportPEF()">
+                                 </div>
+
+                                 <div class="col-md-6 mt-3">
+                                     <label for="diving-recycling-number" class="form-label">{{ "Recycling Trips" }}</label>
+                                     <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.diving_recycling_number?:0:0 }}" name="diving-recycling-number" class="form-control" id="diving-recycling-number"  onchange="calculateWasteTransportPEF()">
+                                 </div>
+                                 <div class="col-md-6 mt-3">
+                                     <label for="diving-waste-number" class="form-label">{{ "Landfill/treatment Trips" }}</label>
+                                     <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.diving_waste_number?:0:0 }}" name="diving-waste-number" class="form-control" id="diving-waste-number"  onchange="calculateWasteTransportPEF()">
+                                 </div>
+                             </div>
+                             <div class="row">
+                                 <div class="card">
+                                     <div class="card-body">
+                                         <div id="pie-chart" data-colors='["--bs-success","--bs-danger","--bs-primary","--bs-warning", "--bs-info"]' class="e-charts"></div>
+                                     </div>
+                                 </div>
+                             </div>
+
+                             <div class="row">
+                                 <div class="col-md-12 text-center text-primary h2" style="font-weight: bold">
+                                     <span class="diving-total-results " >0</span>  (kgCO<sub>2</sub>eq)
+                                 </div>
+                             </div>
+
+                         </div>
+                         <div class="col-md-6">
+                             <h2 class="text-center">Office waste</h2>
+                             <div class="col-md-12 mt-3 p-5">
+
+
+                                 <label for="office-auto" class="form-label">{{ "Vehicle type" }}</label>
+                                 <select name="office-auto" id="office-auto" class=" form-control" onchange="calculateWasteTransportPEF()">
+                                     {% set selected_type = answer?answer.answer.entered_answers.office_auto?:0:0  %}
+                                     {% for value, label in vehicles %}
+                                         <option value="{{ value }}" {% if selected_type == value %} selected {% endif %} >{{ label }}</option>
+                                     {% endfor %}
+                                 </select>
+                             </div>
+                             <div class=" row  p-5">
+                                 <div class="col-md-6 mt-3">
+                                     <label for="office-recycling-distance" class="form-label">{{ "Recycling Distance (km)" }}</label>
+                                     <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.office_recycling_distance?:0:0 }}"  name="office-recycling-distance" class="form-control" id="office-recycling-distance"  onchange="calculateWasteTransportPEF()">
+                                 </div>
+
+                                 <div class="col-md-6 mt-3">
+                                     <label for="office-waste-distance" class="form-label">{{ "Landfill/treatment Distance (km)" }}</label>
+                                     <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.office_waste_distance?:0:0 }}" name="office-waste-distance" class="form-control" id="office-waste-distance"  onchange="calculateWasteTransportPEF()">
+                                 </div>
+
+                                 <div class="col-md-6 mt-3">
+                                     <label for="office-recycling-number" class="form-label">{{ "Recycling Trips" }}</label>
+                                     <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.office_recycling_number?:0:0 }}" name="office-recycling-number" class="form-control" id="office-recycling-number"  onchange="calculateWasteTransportPEF()">
+                                 </div>
+
+                                 <div class="col-md-6 mt-3">
+                                     <label for="office-waste-number" class="form-label">{{ "Landfill/treatment Trips" }}</label>
+                                     <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.office_waste_number?:0:0 }}" name="office-waste-number" class="form-control" id="office-waste-number"  onchange="calculateWasteTransportPEF()">
+                                 </div>
+                             </div>
+
+                             <div class="row">
+                                 <div class="card">
+                                     <div class="card-body">
+                                         <div id="pie-chart-office" data-colors='["--bs-success","--bs-danger","--bs-primary","--bs-warning", "--bs-info"]' class="e-charts"></div>
+                                     </div>
+                                 </div>
+                             </div>
+
+
+                             <div class="row">
+                                 <div class="col-md-12 text-center text-primary h2" style="font-weight: bold">
+                                     <span class="office-total-results">0</span>  (kgCO<sub>2</sub>eq)
+                                 </div>
+                             </div>
+                         </div>
+                        </div>
+
+
+
+                        <div class="row">
+                            <div class="col-md-12 mt-5 "  >
+
+                                {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                                <button class="btn btn-success w-xl mt-2" onclick="submitTransport(['{{ question.id }}'])">Submit</button>
+                                {% endif %}
+                            </div>
+                        </div>
+
+
+                    {% endif %}
+
+                    {% if question.code == 'Q4_WASTE_MANAGEMENT' %}
+
+                        {% set variables = {
+
+                            "collected": ["Collected, pre‑filtered, then discharged to the public sewer", factor('WASTEWATER_COLLECTED_SEWER')],
+                            "reused": ["Re‑used in a closed‑loop system", factor('WASTEWATER_REUSED_CLOSED_LOOP')],
+                            "discharge_sea": ["Discharge to the sea ", factor('WASTEWATER_DISCHARGE_SEA')],
+                            "no_specific_treatment": ["No specific treatment", factor('WASTEWATER_NO_SPECIFIC_INDEX')],
+                        }
+                        %}
+
+
+
+                        <div class="row mb-5">
+                            <div class="col-md-6">
+                                <div class="col-md-6 mt-3 ">
+                                    <label for="water-way" class="form-label">{{ "Management option" }}</label>
+                                    <select name="water-way" id="water-way" class=" form-control" onchange="calculateWasteWaterPEF()">
+                                        {% set selected_type = answer?answer.answer.entered_answers.way_value?:0:0  %}
+                                       {% for option in variables %}
+                                           <option value="{{ option[1] }}" {% if selected_type == option[1] %} selected {% endif %}>{{ option[0] }}</option>
+                                       {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-6 mt-3">
+                                    <label for="water-amount" class="form-label">{{ "Total waste water  (m3)" }}</label>
+                                    <input type="number" min="0" value="{{ answer?answer.answer.entered_answers.amount_value?:0:0 }}"  name="water-amount" class="form-control" id="water-amount"  onchange="calculateWasteWaterPEF()">
+                                </div>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-center justify-content-center">
+                                <div class="row">
+                                    <h3 class="pb-2 text-center ">Waste water's management Impact</h3>
+                                    <div class="col-md-12 text-center   text-primary h2" style="font-weight: bold">
+
+                                        <span class="water-management-results">0</span>  (kgCO<sub>2</sub>eq)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-12 mt-5 "  >
+
+                                {% if app.user.roles[0]!="ROLE_ADMIN" %}
+                                <button class="btn btn-success w-xl mt-2" onclick="submitWaterManagement(['{{ question.id }}'])">Submit</button>
+                                {% endif %}
+                            </div>
+                        </div>
+
+
+
+                    {% endif %}
+
+
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    <button type="button" class="visually-hidden" id="sa-alert">Click me</button>
+
+
+
+    {{ include('/waste_management/_navigation.html.twig') }}
+
+{% endblock %}
+
+{% block javascripts %}
+
+    <!-- Sweet Alerts js -->
+
+    <script>
+
+        var title;
+        var text;
+        var icon;
+
+        !function ($) {
+            "use strict";
+
+            var SweetAlert = function () {
+            };
+
+            //examples
+            SweetAlert.prototype.init = function () {
+
+
+                $('#sa-alert').click(function () {
+
+                    console.log(title,text,icon)
+                    Swal.fire(
+                        {
+                            title: title,
+                            text: text,
+                            icon: icon,
+                            showCancelButton: false,
+                            confirmButtonColor: '#556ee6',
+                            cancelButtonColor: "#f46a6a"
+                        }
+                    )
+                });
+            },
+                //init
+                $.SweetAlert = new SweetAlert, $.SweetAlert.Constructor = SweetAlert
+        }(window.jQuery),
+            function ($) {
+                "use strict";
+                $.SweetAlert.init()
+            }(window.jQuery);
+
+
+    </script>
+
+<!-- App js -->
+    <!-- echarts js -->
+
+    <script>
+        function getChartColorsArray(t) {
+            if (null !== document.getElementById(t)) {
+                var e = document.getElementById(t).getAttribute("data-colors");
+                if (e) return (e = JSON.parse(e)).map((function (t) {
+                    var e = t.replace(" ", "");
+                    if (-1 === e.indexOf(",")) {
+                        var o = getComputedStyle(document.documentElement).getPropertyValue(e);
+                        return o || e
+                    }
+                    var a = t.split(",");
+                    if (2 == a.length) {
+                        var r = getComputedStyle(document.documentElement).getPropertyValue(a[0]);
+                        return r = "rgba(" + r + "," + a[1] + ")"
+                    }
+                    return e
+                }));
+                console.warn("data-colors Attribute not found on:", t)
+            }
+        }
+        var pieChartColors = getChartColorsArray("pie-chart");
+        if (pieChartColors) {
+            var dom_diving = document.getElementById("pie-chart"), myChartDiving = echarts.init(dom_diving), app = {};
+            option = null, option = {
+                tooltip: {trigger: "item", formatter: "{a} <br/>{b} : {c} ({d}%)"},
+                legend: {
+                    orient: "vertical",
+                    left: "left",
+                    data: ["Recycling", "Waste"],
+                    textStyle: {color: "#8791af"}
+                },
+                color: pieChartColors,
+                series: [{
+                    name: "Total sales",
+                    type: "pie",
+                    radius: "50%",
+                    center: ["50%", "60%"],
+                    data: [
+                        {value: 0, name: "Recycling"},
+                        {value: 0, name: "Waste"},
+                    ],
+                    itemStyle: {emphasis: {shadowBlur: 10, shadowOffsetX: 0, shadowColor: "rgba(0, 0, 0, 0.5)"}}
+                }]
+            }, option && "object" == typeof option && myChartDiving.setOption(option, !0)
+        }
+        var pieChartColorsOffice = getChartColorsArray("pie-chart-office");
+        if (pieChartColorsOffice) {
+            var office_dom = document.getElementById("pie-chart-office"), myChartOffice = echarts.init(office_dom), app = {};
+            option = null, option = {
+                tooltip: {trigger: "item", formatter: "{a} <br/>{b} : {c} ({d}%)"},
+                legend: {
+                    orient: "vertical",
+                    left: "left",
+                    data: ["Recycling", "Waste"],
+                    textStyle: {color: "#8791af"}
+                },
+                color: pieChartColorsOffice,
+                series: [{
+                    name: "Total sales",
+                    type: "pie",
+                    radius: "50%",
+                    center: ["50%", "60%"],
+                    data: [
+                        {value: 0, name: "Recycling"},
+                        {value: 0, name: "Waste"},
+                    ],
+                    itemStyle: {emphasis: {shadowBlur: 10, shadowOffsetX: 0, shadowColor: "rgba(0, 0, 0, 0.5)"}}
+                }]
+            }, option && "object" == typeof option && myChartOffice.setOption(option, !0)
+        }
+
+        let divingDataEntered = {}
+        let divingValues = {}
+
+
+
+        function calculateWasteDivingPEF(){
+
+            var diving_items = [
+                { material: 'suits', recycling: {{ factor('WASTE_DIVING_SUITS_RECYCLING') }}, waste: {{ factor('WASTE_DIVING_SUITS_LANDFILL') }} },
+                { material: 'tools', recycling: {{ factor('WASTE_DIVING_TOOLS_RECYCLING') }}, waste: {{ factor('WASTE_DIVING_TOOLS_LANDFILL') }} },
+                { material: 'bcds', recycling: {{ factor('WASTE_DIVING_BCDS_RECYCLING') }}, waste: {{ factor('WASTE_DIVING_BCDS_LANDFILL') }} },
+                { material: 'regulators', recycling: {{ factor('WASTE_DIVING_REGULATORS_RECYCLING') }}, waste: {{ factor('WASTE_DIVING_REGULATORS_LANDFILL') }} },
+                { material: 'aluminium-tanks', recycling: {{ factor('WASTE_DIVING_ALUMINIUM_TANKS_RECYCLING') }}, waste: {{ factor('WASTE_DIVING_ALUMINIUM_TANKS_LANDFILL') }} },
+                { material: 'steel-tanks', recycling: {{ factor('WASTE_DIVING_STEEL_TANKS_RECYCLING') }}, waste: {{ factor('WASTE_DIVING_STEEL_TANKS_LANDFILL') }} },
+            ];
+
+            let recycling_total = 0.0;
+            let waste_total = 0.0;
+            for (var i = 0; i < diving_items.length; i++) {
+                let waste_val = $('#'+diving_items[i].material+'-waste-amount').val();
+                let waste_factor = diving_items[i].waste;
+                let recycling_val = $('#'+diving_items[i].material+'-recycling-amount').val();
+                let recycling_factor = diving_items[i].recycling;
+
+                divingDataEntered['waste_'+diving_items[i].material+'_amount'] = waste_val;
+                divingDataEntered['recycling_'+diving_items[i].material+'_amount'] = recycling_val;
+
+                divingValues['waste_'+diving_items[i].material+'_val'] = (waste_val * waste_factor ).toFixed(2);
+                divingValues['recycling_'+diving_items[i].material+'_val'] = (recycling_val * recycling_factor ).toFixed(2);
+
+                recycling_total += (recycling_val * recycling_factor )
+                waste_total += (waste_val * waste_factor )
+
+                $('.'+diving_items[i].material+'-waste-result').html((waste_val * waste_factor ).toFixed(2));
+                $('.'+diving_items[i].material+'-recycling-result').html((recycling_val * recycling_factor ).toFixed(2));
+
+            }
+            $('.diving-recycling-total').html( recycling_total.toFixed(2));
+            $('.diving-waste-total').html( waste_total.toFixed(2));
+            $('.diving-total').html( (recycling_total + waste_total ).toFixed(2));
+
+            divingValues['waste_total'] = waste_total.toFixed(2);
+            divingValues['recycling_total'] = recycling_total.toFixed(2);
+            divingValues['total'] = (recycling_total + waste_total ).toFixed(2);
+
+
+        }
+
+        let officeDataEntered = {}
+        let officeValues = {}
+
+        function calculateWasteOfficePEF(){
+
+            var office_items = [
+                { material: 'plastic', recycling: {{ factor('WASTE_OFFICE_PLASTIC_RECYCLING') }}, waste: {{ factor('WASTE_OFFICE_PLASTIC_LANDFILL') }} },
+                { material: 'metal', recycling: {{ factor('WASTE_OFFICE_METAL_RECYCLING') }}, waste: {{ factor('WASTE_OFFICE_METAL_LANDFILL') }} },
+                { material: 'paper', recycling: {{ factor('WASTE_OFFICE_PAPER_RECYCLING') }}, waste: {{ factor('WASTE_OFFICE_PAPER_LANDFILL') }} },
+                { material: 'glass', recycling: {{ factor('WASTE_OFFICE_GLASS_RECYCLING') }}, waste: {{ factor('WASTE_OFFICE_GLASS_LANDFILL') }} },
+                { material: 'organic', recycling: {{ factor('WASTE_OFFICE_ORGANIC_RECYCLING') }}, waste: {{ factor('WASTE_OFFICE_ORGANIC_LANDFILL') }} },
+                { material: 'dangerous-products', recycling: {{ factor('WASTE_OFFICE_DANGEROUS_RECYCLING') }}, waste: {{ factor('WASTE_OFFICE_DANGEROUS_LANDFILL') }} },
+                { material: 'electronic-devices', recycling: {{ factor('WASTE_OFFICE_ELECTRONIC_RECYCLING') }}, waste: {{ factor('WASTE_OFFICE_ELECTRONIC_LANDFILL') }} }
+            ];
+
+
+            let recycling_total = 0.0;
+            let waste_total = 0.0;
+
+            for (var i = 0; i < office_items.length; i++) {
+
+
+                let waste_val = $('#'+office_items[i].material+'-waste-amount').val();
+                let waste_factor = office_items[i].waste;
+                let recycling_val = $('#'+office_items[i].material+'-recycling-amount').val();
+                let recycling_factor = office_items[i].recycling;
+                $('.'+office_items[i].material+'-waste-result').html((waste_val * waste_factor ).toFixed(2));
+                $('.'+office_items[i].material+'-recycling-result').html((recycling_val * recycling_factor ).toFixed(2));
+
+
+                officeDataEntered['waste_'+office_items[i].material+'_amount'] = waste_val;
+                officeDataEntered['recycling_'+office_items[i].material+'_amount'] = recycling_val;
+
+                officeValues['waste_'+office_items[i].material+'_val'] = (waste_val * waste_factor ).toFixed(2);
+                officeValues['recycling_'+office_items[i].material+'_val'] = (recycling_val * recycling_factor ).toFixed(2);
+
+                recycling_total += (recycling_val * recycling_factor )
+                waste_total += (waste_val * waste_factor )
+
+            }
+
+            $('.office-recycling-total').html( recycling_total.toFixed(2));
+            $('.office-waste-total').html( waste_total.toFixed(2));
+            $('.office-total').html( (recycling_total + waste_total ).toFixed(2));
+
+            officeValues['waste_total'] = waste_total.toFixed(2);
+            officeValues['recycling_total'] = recycling_total.toFixed(2);
+            officeValues['total'] = (recycling_total + waste_total ).toFixed(2);
+
+
+
+
+
+        }
+
+
+        let transportDataEntered = {};
+        let transportValues = {}
+
+        function calculateWasteTransportPEF(){
+            let diving_auto = $('#diving-auto').val();
+            let diving_recycling_distance = $('#diving-recycling-distance').val();
+            let diving_recycling_number = $('#diving-recycling-number').val();
+            let diving_waste_distance = $('#diving-waste-distance').val();
+            let diving_waste_number = $('#diving-waste-number').val();
+            // console.log(diving_auto, diving_recycling_distance,diving_recycling_number,diving_waste_distance,diving_waste_number)
+            let recycling_value = (diving_auto * diving_recycling_distance * diving_recycling_number)
+            let waste_value = (diving_auto * diving_waste_distance * diving_waste_number)
+            updatePieChartData(myChartDiving,recycling_value.toFixed(2),waste_value.toFixed(2))
+            $('.diving-total-results').html((recycling_value + waste_value ).toFixed(2))
+
+
+
+            let office_auto = $('#office-auto').val();
+            let office_recycling_distance = $('#office-recycling-distance').val();
+            let office_recycling_number = $('#office-recycling-number').val();
+            let office_waste_distance = $('#office-waste-distance').val();
+            let office_waste_number = $('#office-waste-number').val();
+            let recycling_value_office = (office_auto * office_recycling_distance * office_recycling_number)
+            let waste_value_office = (office_auto * office_waste_distance * office_waste_number)
+            updatePieChartData(myChartOffice,recycling_value_office.toFixed(2),waste_value_office.toFixed(2))
+            $('.office-total-results').html((recycling_value_office + waste_value_office ).toFixed(2))
+
+
+            transportDataEntered = {
+                'diving_auto':diving_auto,
+                'diving_recycling_distance':diving_recycling_distance,
+                'diving_recycling_number':diving_recycling_number,
+                'diving_waste_distance':diving_waste_distance,
+                'diving_waste_number':diving_waste_number,
+                'office_auto':office_auto,
+                'office_recycling_distance':office_recycling_distance,
+                'office_recycling_number':office_recycling_number,
+                'office_waste_distance':office_waste_distance,
+                'office_waste_number':office_waste_number,
+            }
+            transportValues = {
+                'total':((recycling_value + waste_value ) + (recycling_value_office + waste_value_office )).toFixed(2),
+                'diving_total':(recycling_value + waste_value ).toFixed(2),
+                'office_total':(recycling_value_office + waste_value_office ).toFixed(2),
+                'recycling_value_diving': recycling_value.toFixed(2),
+                'waste_value_diving': waste_value.toFixed(2),
+                'recycling_value_office': recycling_value_office.toFixed(2),
+                'waste_value_office': waste_value_office.toFixed(2),
+            }
+
+        }
+
+        function updatePieChartData(myChart,recyclingValue, wasteValue) {
+            myChart.setOption({
+                series: [{
+                    data: [
+                        { value: recyclingValue, name: "Recycling" },
+                        { value: wasteValue, name: "Waste" }
+                    ]
+                }]
+            });
+        }
+
+        let waterDataEntered = {};
+        let waterValues = {}
+        function calculateWasteWaterPEF(){
+            let way_value = $('#water-way').val();
+            let amount_value = $('#water-amount').val();
+
+            $('.water-management-results').html((way_value * amount_value).toFixed(3))
+
+            waterDataEntered = {
+                'way_value':way_value,
+                'amount_value':amount_value,
+            }
+
+            waterValues = {
+                'total':(way_value * amount_value).toFixed(3),
+            }
+        }
+
+
+        calculateWasteDivingPEF()
+        function submitDivingWaste(args){
+            calculateWasteDivingPEF()
+
+            console.log(divingDataEntered)
+            console.log(divingValues)
+
+            let data_to_save = {
+                'question_id':args[0],
+                'answer':{
+                    'total':divingValues.total,
+                    'entered_answers':divingDataEntered,
+                    'values':divingValues,
+                }
+            }
+
+
+
+            submitAnswer(data_to_save)
+        }
+
+        calculateWasteOfficePEF()
+        function submitOfficeWaste(args){
+            calculateWasteOfficePEF()
+
+            console.log(officeDataEntered)
+            console.log(officeValues)
+
+            let data_to_save = {
+                'question_id':args[0],
+                'answer':{
+                    'total':officeValues.total,
+                    'entered_answers':officeDataEntered,
+                    'values':officeValues,
+                }
+            }
+
+
+
+            submitAnswer(data_to_save)
+        }
+
+        calculateWasteTransportPEF()
+        function submitTransport(args){
+            calculateWasteTransportPEF()
+            let data_to_save = {
+                'question_id':args[0],
+                'answer':{
+                    'total':transportValues.total,
+                    'entered_answers':transportDataEntered,
+                    'values':transportValues,
+                }
+            }
+            submitAnswer(data_to_save)
+        }
+
+        calculateWasteWaterPEF()
+        function submitWaterManagement(args){
+            calculateWasteWaterPEF()
+            let data_to_save = {
+                'question_id':args[0],
+                'answer':{
+                    'total':waterValues.total,
+                    'entered_answers':waterDataEntered,
+                    'values':waterValues,
+                }
+            }
+            submitAnswer(data_to_save)
+        }
+        //Useful
+
+        function submitAnswer(obj){
+            let route = "{{ url('app_submit_answer',{}, true) }}";
+
+            const xhttp = new XMLHttpRequest();
+            xhttp.onload = function() {
+                //console.log(this.responseText);
+                try {
+                    const jsonObject = JSON.parse(this.responseText);
+
+                    //console.log(jsonObject.status)
+                    if(jsonObject.status){
+
+
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "success";
+
+                        $('#sa-alert').trigger('click')
+
+
+                    }else{
+                        title = "Submitting Answer";
+                        text = jsonObject.response.data.message;
+                        icon = "warning";
+
+                        $('#sa-alert').trigger('click')
+                    }
+
+
+                } catch (error) {
+                    console.error('Error parsing JSON:', error);
+                }
+            }
+
+            // Convert to JSON and encode it
+            let dataToSend = "obj=" + encodeURIComponent(JSON.stringify(obj));
+            xhttp.open("POST", route, true);
+            xhttp.setRequestHeader("Content-type", "application/x-www-form-urlencoded");
+            xhttp.send(dataToSend );
+        }
+
+    </script>
+
+{% endblock %}

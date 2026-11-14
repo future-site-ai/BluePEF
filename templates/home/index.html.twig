@@ -1,0 +1,68 @@
+{% extends 'layouts/layouts-without-nav.html.twig' %}
+{% block title %}{{ 'Climate footprint for diving centres'|trans }}{% endblock %}
+{% block content %}
+<section class="gbp-cover gbp-hero text-white">
+    <div class="container-xl">
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <img src="{{ asset('images/logo-long-white.png') }}" alt="{{ app_name }}" class="logo-h-56">
+            <div class="d-flex gap-2">
+                <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn btn-light">{{ 'Log in'|trans }}</a>
+                {% if registration_enabled %}
+                    <a href="{{ path('register', {'_locale': 'en'}) }}" class="btn btn-outline-light">{{ 'Create an account'|trans }}</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-7">
+                <h1 class="display-5 fw-bold mb-3">{{ app_name }}</h1>
+                <p class="fs-2 mb-4">
+                    {{ 'A free, open-source self-assessment of the climate footprint of diving centres and marine tourism: travel, boats, equipment, water, energy and waste.'|trans }}
+                </p>
+                <a href="{{ path(registration_enabled ? 'register' : 'app_login', {'_locale': 'en'}) }}" class="btn btn-lg btn-light">{{ 'Start, anonymously'|trans }}</a>
+                <a href="https://github.com/future-site-ai/bluepef" class="btn btn-lg btn-outline-light ms-2" target="_blank" rel="noopener">{{ 'Source code'|trans }}</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="gbp-section">
+    <div class="container-xl">
+        <div class="row g-4">
+            {% for card in [
+                {icon: 'bx bx-trip', title: 'Travelling', text: 'How divers reach the centre: car, bus, boat or plane.'},
+                {icon: 'mdi mdi-diving-scuba', title: 'Diving operations', text: 'Fuel used by the boats on each trip.'},
+                {icon: 'mdi mdi-diving-scuba-tank', title: 'Equipment and gear', text: 'Suits, fins, masks, tanks, BCDs, regulators and tank filling.'},
+                {icon: 'bx bx-recycle', title: 'Water, energy and waste', text: 'Electricity, water sources, wastewater and waste treatment.'},
+            ] %}
+                <div class="col-md-6 col-lg-3">
+                    <div class="card card-md h-100">
+                        <div class="card-body">
+                            <span class="avatar avatar-md bg-primary-lt text-primary mb-3"><i class="{{ card.icon }} fs-1"></i></span>
+                            <h3 class="card-title">{{ card.title|trans }}</h3>
+                            <p class="text-secondary mb-0">{{ card.text|trans }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="alert alert-info mt-5" role="alert">
+            {{ 'No email or name is needed: accounts are anonymous. Results are estimates for awareness and research, not a certified Product Environmental Footprint (PEF) study. Every emission factor comes from an open source listed in the project documentation.'|trans }}
+        </div>
+    </div>
+</section>
+
+<footer class="footer footer-transparent">
+    <div class="container-xl">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-auto">
+                <img src="{{ asset('images/ecoroute.png') }}" alt="ecoRoute" class="me-3">
+                <img src="{{ asset('images/eu-funded.png') }}" alt="{{ 'Funded by the European Union'|trans }}">
+            </div>
+            <div class="col-lg text-lg-end small text-secondary">
+                <a href="{{ path('user_privacy_policy', {'_locale': 'en'}) }}">{{ 'Privacy'|trans }}</a> &middot;
+                {{ app_name }} &middot; {{ 'Open-source software (MIT)'|trans }}
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}

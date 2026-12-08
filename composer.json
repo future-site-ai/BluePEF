@@ -45,6 +45,9 @@
         "sort-packages": true,
         "platform": {
             "php": "8.2.0"
+        },
+        "audit": {
+            "abandoned": "report"
         }
     },
     "autoload": {

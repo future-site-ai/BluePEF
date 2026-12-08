@@ -1,68 +1,86 @@
 {% extends 'layouts/layouts-without-nav.html.twig' %}
-{% block title %}{{ 'Climate footprint for diving centres'|trans }}{% endblock %}
-{% block content %}
-<section class="gbp-cover gbp-hero text-white">
-    <div class="container-xl">
-        <div class="d-flex justify-content-between align-items-center mb-5">
-            <img src="{{ asset('images/logo-long-white.png') }}" alt="{{ app_name }}" class="logo-h-56">
-            <div class="d-flex gap-2">
-                <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn btn-light">{{ 'Log in'|trans }}</a>
-                {% if registration_enabled %}
-                    <a href="{{ path('register', {'_locale': 'en'}) }}" class="btn btn-outline-light">{{ 'Create an account'|trans }}</a>
-                {% endif %}
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-lg-7">
-                <h1 class="display-5 fw-bold mb-3">{{ app_name }}</h1>
-                <p class="fs-2 mb-4">
-                    {{ 'A free, open-source self-assessment of the climate footprint of diving centres and marine tourism: travel, boats, equipment, water, energy and waste.'|trans }}
-                </p>
-                <a href="{{ path(registration_enabled ? 'register' : 'app_login', {'_locale': 'en'}) }}" class="btn btn-lg btn-light">{{ 'Start, anonymously'|trans }}</a>
-                <a href="https://github.com/future-site-ai/bluepef" class="btn btn-lg btn-outline-light ms-2" target="_blank" rel="noopener">{{ 'Source code'|trans }}</a>
-            </div>
-        </div>
-    </div>
-</section>
+{% block title %}{{ app_name }}{% endblock %}
 
-<section class="gbp-section">
-    <div class="container-xl">
-        <div class="row g-4">
-            {% for card in [
-                {icon: 'bx bx-trip', title: 'Travelling', text: 'How divers reach the centre: car, bus, boat or plane.'},
-                {icon: 'mdi mdi-diving-scuba', title: 'Diving operations', text: 'Fuel used by the boats on each trip.'},
-                {icon: 'mdi mdi-diving-scuba-tank', title: 'Equipment and gear', text: 'Suits, fins, masks, tanks, BCDs, regulators and tank filling.'},
-                {icon: 'bx bx-recycle', title: 'Water, energy and waste', text: 'Electricity, water sources, wastewater and waste treatment.'},
-            ] %}
-                <div class="col-md-6 col-lg-3">
-                    <div class="card card-md h-100">
-                        <div class="card-body">
-                            <span class="avatar avatar-md bg-primary-lt text-primary mb-3"><i class="{{ card.icon }} fs-1"></i></span>
-                            <h3 class="card-title">{{ card.title|trans }}</h3>
-                            <p class="text-secondary mb-0">{{ card.text|trans }}</p>
-                        </div>
+{% block stylesheets %}
+    <style>
+        body > * { flex-shrink: 0; }
+        .bp-nav { background: #2a3042; padding: 10px 0; position: sticky; top: 0; z-index: 10; }
+        .bp-nav .container { display: flex; align-items: center; justify-content: space-between; }
+        .bp-nav img { height: 56px; width: auto; }
+        .bp-hero {
+            position: relative; overflow: hidden; padding: 130px 0 110px;
+            background-color: #1d6d9c;
+            background-image:
+                repeating-radial-gradient(ellipse at 30% 110%, rgba(255,255,255,.05) 0 2px, transparent 2px 46px),
+                repeating-radial-gradient(ellipse at 90% -10%, rgba(255,255,255,.04) 0 2px, transparent 2px 60px),
+                linear-gradient(180deg, #1a6a99 0%, #1f72a3 100%);
+        }
+        .bp-hero::before {
+            content: ""; position: absolute; inset: 0; opacity: .25; pointer-events: none;
+            background-image: repeating-linear-gradient(90deg, transparent 0 140px, rgba(110,140,255,.55) 140px 142px, transparent 142px 230px);
+            -webkit-mask-image: linear-gradient(180deg, transparent 15%, #000 35%, #000 55%, transparent 80%);
+                    mask-image: linear-gradient(180deg, transparent 15%, #000 35%, #000 55%, transparent 80%);
+        }
+        .bp-hero .container { position: relative; z-index: 1; }
+        .bp-hero h1 { color: #fff; font-weight: 600; font-size: 2.6rem; margin-bottom: 1rem; }
+        .bp-hero p { color: rgba(255,255,255,.6); font-size: 14px; max-width: 460px; }
+        .bp-btn { min-width: 110px; font-size: 13px; padding: 7px 16px; border-radius: 4px; color: #fff; border: 0; }
+        .bp-btn-primary { background: #556ee6; } .bp-btn-primary:hover { background: #4961d4; color: #fff; }
+        .bp-btn-success { background: #34c38f; } .bp-btn-success:hover { background: #2ca87b; color: #fff; }
+        .bp-btn-outline { color: #34c38f; border: 1px solid #34c38f; background: transparent; }
+        .bp-btn-outline:hover { background: #34c38f; color: #fff; }
+        .bp-footer { background: #2a3042; color: rgba(255,255,255,.5); padding: 80px 0 40px; font-size: 13px; }
+        .bp-footer a { color: #556ee6; text-decoration: none; }
+        .bp-footer .bp-logo-partner { max-width: 150px; margin-right: 20px; }
+        .bp-footer .bp-logo-eu { max-width: 250px; filter: brightness(0) invert(1); }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <nav class="bp-nav">
+        <div class="container">
+            <a href="{{ path('home_page') }}"><img src="{{ asset('images/logo-long-white.png') }}" alt="{{ app_name }}"></a>
+            <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn bp-btn bp-btn-outline">{{ 'Log in'|trans }}</a>
+        </div>
+    </nav>
+
+    <section class="bp-hero" id="home">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5">
+                    <h1>{{ app_name }}</h1>
+                    <p>{{ 'BluePEF measures diving companies\' environmental impact, helping reduce carbon footprint, optimise sustainability, and meet EU eco-label standards.'|trans }}</p>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        {% if registration_enabled %}
+                            <a href="{{ path('register', {'_locale': 'en'}) }}" class="btn bp-btn bp-btn-primary">{{ 'Get Started'|trans }}</a>
+                        {% endif %}
+                        <a href="{{ path('app_login', {'_locale': 'en'}) }}" class="btn bp-btn bp-btn-success">{{ 'Log in'|trans }}</a>
                     </div>
                 </div>
-            {% endfor %}
+                <div class="col-lg-5 col-md-8 col-sm-10 ms-lg-auto">
+                    <img class="w-100" src="{{ asset('images/photos/header/diving.webp') }}" alt="">
+                </div>
+            </div>
         </div>
-        <div class="alert alert-info mt-5" role="alert">
-            {{ 'No email or name is needed: accounts are anonymous. Results are estimates for awareness and research, not a certified Product Environmental Footprint (PEF) study. Every emission factor comes from an open source listed in the project documentation.'|trans }}
-        </div>
-    </div>
-</section>
+    </section>
 
-<footer class="footer footer-transparent">
-    <div class="container-xl">
-        <div class="row align-items-center g-3">
-            <div class="col-lg-auto">
-                <img src="{{ asset('images/ecoroute.png') }}" alt="ecoRoute" class="me-3">
-                <img src="{{ asset('images/eu-funded.png') }}" alt="{{ 'Funded by the European Union'|trans }}">
-            </div>
-            <div class="col-lg text-lg-end small text-secondary">
-                <a href="{{ path('user_privacy_policy', {'_locale': 'en'}) }}">{{ 'Privacy'|trans }}</a> &middot;
-                {{ app_name }} &middot; {{ 'Open-source software (MIT)'|trans }}
+    <footer class="bp-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="mb-4 bp-logos">
+                        <a href="https://ecoroute.eu/" target="_blank" rel="noopener"><img class="bp-logo-partner" src="{{ asset('images/ecoroute.png') }}" alt="ecoRoute"></a>
+                        <img class="bp-logo-eu" src="{{ asset('images/eu-cofunded.png') }}" alt="{{ 'Co-funded by the European Union'|trans }}">
+                    </div>
+                    <p class="mb-2">
+                        {{ 'now'|date('Y') }} © {{ app_name }}.
+                        <a href="{{ path('user_privacy_policy', {'_locale': 'en'}) }}">{{ 'Privacy Policy'|trans }}</a>
+                        {{ 'Design & Develop by'|trans }} <a href="https://futuresite.it" target="_blank" rel="noopener">Futuresite.it</a>
+                        · <a href="https://github.com/future-site-ai/bluepef" target="_blank" rel="noopener">{{ 'Source code (MIT)'|trans }}</a>
+                    </p>
+                    <p>{{ 'BluePEF measures diving companies\' environmental impact, helping reduce carbon footprint, optimise sustainability, and meet EU eco-label standards.'|trans }}</p>
+                </div>
             </div>
         </div>
-    </div>
-</footer>
+    </footer>
 {% endblock %}

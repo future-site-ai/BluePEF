@@ -38,7 +38,7 @@ with studies per period and per unit. Both share the same open emission factor f
 - **Country-aware electricity**: the grid factor of the centre's country (Ember data for EU countries)
 - **Admin back office**: dive centres, users, questions, each centre's results, and an overall report
 - **Open data only**: UK DESNZ 2025, Ember, IPCC, Our World in Data; illustrative values are clearly labelled
-- **Demo data**: four fictional dive centres with answers
+- **Demo data**: four AI-generated dive centres with answers (semi-real, not from official datasets)
 
 ## Quick start (Docker)
 
@@ -110,9 +110,15 @@ privately (see [SECURITY.md](SECURITY.md)).
 If you use BluePEF in research, please cite it (see [CITATION.cff](CITATION.cff)) and the data sources of the
 factors you used.
 
-> **Note:** the photos and illustrations in the app are AI-generated (see `DATA_SOURCES.md`).
+> **Note on the demo data:** the demo dive centres, accounts and answers were **AI-generated**.
+> They are semi-real (realistic values, close to real-world cases) but they **do not come from official datasets**
+> and do not describe any real business or person. The photos and illustrations in the app are also AI-generated.
+> The emission factors are a separate thing: they come from the open sources listed in [DATA_SOURCES.md](DATA_SOURCES.md).
 
-## Funding
+## About the project
+
+BluePEF was built by **[Future Site](https://futuresite.it)** for the **[ecoRoute project](https://ecoroute.eu/)**,
+funded by the European Union.
 
 <p>
   <img src="public/images/ecoroute.png" alt="ecoRoute" height="70">
@@ -120,8 +126,6 @@ factors you used.
   <img src="public/images/eu-funded.png" alt="Funded by the European Union" height="56">
 </p>
 
-BluePEF was developed within the **[ecoRoute](https://ecoroute.eu/)** project, funded by the European Union.
-<!-- TODO(owner): add the programme name and grant agreement number, e.g. "under grant agreement No 000000". -->
 Views and opinions expressed are those of the author(s) only and do not necessarily reflect those of the European
 Union. Neither the European Union nor the granting authority can be held responsible for them.
 
@@ -132,4 +136,4 @@ BluePEF is open source under the [MIT License](LICENSE). The bundled data keeps 
 
 ---
 
-<p align="center">Made by <a href="https://futuresite.it"><strong>Future Site</strong></a></p>
+<p align="center">Made by <a href="https://futuresite.it"><strong>Future Site</strong></a> for the <a href="https://ecoroute.eu/"><strong>ecoRoute project</strong></a></p>

@@ -113,8 +113,9 @@ The travel form shows [OpenStreetMap](https://www.openstreetmap.org/copyright) t
 
 ## Demo data
 
-Dive centres, accounts and answers created by `app:seed --demo` are **invented**. They do not
-describe any real business or person.
+Dive centres, accounts and answers created by `app:seed --demo` are **AI-generated**. They are semi-real
+(realistic values, close to real-world cases) but **not taken from official datasets**, and they do not describe
+any real business or person.
 
 ## Front-end libraries: `public/vendor/`
 

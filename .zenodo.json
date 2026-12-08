@@ -1,7 +1,7 @@
 {
   "title": "BluePEF: open-source climate footprint self-assessment for diving centres",
   "upload_type": "software",
-  "description": "<p>BluePEF lets diving centres estimate their yearly greenhouse-gas emissions (kg CO2 eq) from short, anonymous questionnaires, using openly licensed emission factors (UK DESNZ 2025, Ember, IPCC, Our World in Data). Results are estimates, not a certified PEF study.</p><p>Developed within the ecoRoute project, funded by the European Union.</p>",
+  "description": "<p>BluePEF lets diving centres estimate their yearly greenhouse-gas emissions (kg CO2 eq) from short, anonymous questionnaires, using openly licensed emission factors (UK DESNZ 2025, Ember, IPCC, Our World in Data). Results are estimates, not a certified PEF study.</p><p>Built by Future Site for the ecoRoute project (https://ecoroute.eu/), funded by the European Union.</p>",
   "creators": [{ "name": "Future Site" }],
   "license": "MIT",
   "keywords": ["carbon footprint", "product environmental footprint", "sustainable tourism", "scuba diving", "emission factors"],

@@ -26,3 +26,7 @@
 .env.docker
 /.phpunit.cache/
 /public/uploads/
+
+# Local AI assistant notes (not part of the project)
+/CLAUDE.md
+/.claude/

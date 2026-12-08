@@ -110,6 +110,8 @@ privately (see [SECURITY.md](SECURITY.md)).
 If you use BluePEF in research, please cite it (see [CITATION.cff](CITATION.cff)) and the data sources of the
 factors you used.
 
+> **Note:** the photos and illustrations in the app are AI-generated (see `DATA_SOURCES.md`).
+
 ## Funding
 
 <p>
@@ -118,7 +120,7 @@ factors you used.
   <img src="public/images/eu-funded.png" alt="Funded by the European Union" height="56">
 </p>
 
-BluePEF was developed within the **ecoRoute** project, funded by the European Union.
+BluePEF was developed within the **[ecoRoute](https://ecoroute.eu/)** project, funded by the European Union.
 <!-- TODO(owner): add the programme name and grant agreement number, e.g. "under grant agreement No 000000". -->
 Views and opinions expressed are those of the author(s) only and do not necessarily reflect those of the European
 Union. Neither the European Union nor the granting authority can be held responsible for them.
